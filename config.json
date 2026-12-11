@@ -1,0 +1,158 @@
+{
+ "top_title": "セールカレンダーポチ｜Amazon・楽天・Yahoo!・ヨドバシのセールとお得な日を、月間カレンダーで",
+ "site_title": "セールカレンダーポチ",
+ "site_tagline": "ネット通販の大型セールとポイントアップの日を、期間つきでカレンダーに記録する",
+ "site_description": "Amazon・楽天市場・Yahoo!ショッピング・ヨドバシの大型セールと、5のつく日などのお得な日を、月間カレンダーで一覧できるサイト。いつからいつまでかを時刻まで記録しています。",
+ "site_url": "https://sale.netaful.jp/",
+ "site_accent": "#00695C",
+ "site_accent_dark": "#4DB6AC",
+ "ga_measurement_id": "",
+ "adsense_client_id": "ca-pub-2195959398357532",
+ "adsense_ad_slot": "1215675017",
+ "assets": {
+  "logo": "logo.png",
+  "favicon": "favicon.png",
+  "apple_touch_icon": "apple-touch-icon.png",
+  "ogp": "ogp.jpg"
+ },
+ "platforms": [
+  {
+   "slug": "amazon",
+   "name": "Amazon",
+   "short": "Amazon",
+   "color": "#A65600",
+   "color_dark": "#FFB74D",
+   "official_url": "https://www.amazon.co.jp/",
+   "mark": "A"
+  },
+  {
+   "slug": "rakuten",
+   "name": "楽天市場",
+   "short": "楽天",
+   "color": "#B71C1C",
+   "color_dark": "#EF9A9A",
+   "official_url": "https://www.rakuten.co.jp/",
+   "mark": "楽"
+  },
+  {
+   "slug": "yahoo",
+   "name": "Yahoo!ショッピング",
+   "short": "Yahoo!",
+   "color": "#1565C0",
+   "color_dark": "#90CAF9",
+   "official_url": "https://shopping.yahoo.co.jp/",
+   "mark": "Y"
+  },
+  {
+   "slug": "yodobashi",
+   "name": "ヨドバシ",
+   "short": "ヨドバシ",
+   "color": "#455A64",
+   "color_dark": "#B0BEC5",
+   "official_url": "https://www.yodobashi.com/",
+   "mark": "ヨ"
+  }
+ ],
+ "calendar_months_back": 2,
+ "calendar_months_forward": 6,
+ "upcoming_days_ahead": 7,
+ "feed_days": 3,
+ "feed_max_items": 20,
+ "related_sites": [
+  {
+   "name": "キャンペーンポチ",
+   "desc": "チェーンのクーポン・ポイント施策",
+   "url": "https://campaign.netaful.jp/"
+  },
+  {
+   "name": "電書ポチ",
+   "desc": "Kindle本セール",
+   "url": "https://book.netaful.jp/"
+  },
+  {
+   "name": "家電ポチ",
+   "desc": "ガジェット・家電セール",
+   "url": "https://kaden.netaful.jp/"
+  },
+  {
+   "name": "林檎ポチ",
+   "desc": "Apple整備済製品",
+   "url": "https://apple.netaful.jp/"
+  },
+  {
+   "name": "漫画ポチ",
+   "desc": "Webマンガ横断検索",
+   "url": "https://manga.netaful.jp/"
+  },
+  {
+   "name": "マンガ新刊ポチ",
+   "desc": "コミック新刊の発売日をまとめて",
+   "url": "https://shinkan.netaful.jp/"
+  },
+  {
+   "name": "コンビニポチ",
+   "desc": "コンビニ新商品アーカイブ",
+   "url": "https://conbini.netaful.jp/"
+  },
+  {
+   "name": "ファストフードポチ",
+   "desc": "ファストフード限定メニュー",
+   "url": "https://fastfood.netaful.jp/"
+  },
+  {
+   "name": "カフェポチ",
+   "desc": "カフェの季節限定メニュー",
+   "url": "https://cafe.netaful.jp/"
+  },
+  {
+   "name": "回転寿司ポチ",
+   "desc": "回転寿司の期間限定ネタ",
+   "url": "https://sushi.netaful.jp/"
+  },
+  {
+   "name": "カップ麺ポチ",
+   "desc": "カップ麺の新商品",
+   "url": "https://cupmen.netaful.jp/"
+  },
+  {
+   "name": "ファミレスポチ",
+   "desc": "ファミレスの期間限定フェア",
+   "url": "https://famires.netaful.jp/"
+  },
+  {
+   "name": "ホテルポチ",
+   "desc": "空室ホテルを安い順に検索",
+   "url": "https://hotel.netaful.jp/"
+  },
+  {
+   "name": "温泉宿ポチ",
+   "desc": "温泉地の空室を、すぐ探す",
+   "url": "https://onsen.netaful.jp/"
+  },
+  {
+   "name": "離島宿ポチ",
+   "desc": "島の空室を、すぐ探す",
+   "url": "https://ritou.netaful.jp/"
+  },
+  {
+   "name": "道の駅ポチ",
+   "desc": "道の駅の駐車場と設備",
+   "url": "https://michinoeki.netaful.jp/"
+  },
+  {
+   "name": "新発売ポチ",
+   "desc": "新商品を発売日でまとめて",
+   "url": "https://shinhatsubai.netaful.jp/"
+  },
+  {
+   "name": "ニュースポチ",
+   "desc": "ブログの新着をまとめて",
+   "url": "https://news.netaful.jp/"
+  }
+ ],
+ "policy_url": "",
+ "about": [
+  "Amazon・楽天市場・Yahoo!ショッピング・ヨドバシの大型セールや季節の特集を、開始と終了の時刻まで記録し、月間カレンダーに並べています。あわせて、楽天の5と0のつく日、Yahoo!ショッピングの5のつく日のような毎月のお得な日を、ルールからカレンダーに展開しています。",
+  "記録するのは、イベント名・期間・還元条件の骨格・エントリーの要否・公式ページへのリンクだけです。ポイントの細則や対象商品は載せていません。条件の詳細は必ず公式ページでご確認ください。Kindle本のセールは電書ポチで扱っています。"
+ ]
+}

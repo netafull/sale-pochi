@@ -1,0 +1,14 @@
+{
+ "benefit": "",
+ "entry_required": null,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-12-01",
+ "last_seen": "2026-12-09",
+ "kind": "seasonal",
+ "platform": "yodobashi",
+ "title": "テスト用 ヨドバシ 終了日未定の特集",
+ "start_at": "2026-12-08T10:00+09:00",
+ "end_at": null,
+ "id": "yodobashi-open-test"
+}

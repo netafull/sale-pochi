@@ -1,0 +1,14 @@
+{
+ "benefit": "",
+ "entry_required": null,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-12-10",
+ "last_seen": "2026-12-09",
+ "kind": "seasonal",
+ "platform": "amazon",
+ "title": "テスト用 Amazon初売り",
+ "start_at": "2027-01-03T09:00+09:00",
+ "end_at": "2027-01-07T23:59+09:00",
+ "id": "amazon-newyear-test"
+}

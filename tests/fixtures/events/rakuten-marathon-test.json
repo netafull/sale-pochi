@@ -1,0 +1,14 @@
+{
+ "benefit": "",
+ "entry_required": null,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-12-01",
+ "last_seen": "2026-12-09",
+ "kind": "large",
+ "platform": "rakuten",
+ "title": "テスト用 お買い物マラソン（月またぎ）",
+ "start_at": "2026-12-28T20:00+09:00",
+ "end_at": "2027-01-02T01:59+09:00",
+ "id": "rakuten-marathon-test"
+}

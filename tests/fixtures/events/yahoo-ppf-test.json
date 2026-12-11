@@ -1,0 +1,14 @@
+{
+ "benefit": "最大＋7％（テスト用の値）",
+ "entry_required": true,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-12-09",
+ "last_seen": "2026-12-09",
+ "kind": "large",
+ "platform": "yahoo",
+ "title": "テスト用 超PayPay祭",
+ "start_at": "2026-12-18T00:00+09:00",
+ "end_at": "2026-12-20T23:59+09:00",
+ "id": "yahoo-ppf-test"
+}

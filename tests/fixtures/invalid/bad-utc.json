@@ -1,0 +1,14 @@
+{
+ "benefit": "",
+ "entry_required": null,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-11-20",
+ "last_seen": "2026-12-09",
+ "kind": "large",
+ "platform": "amazon",
+ "title": "テスト用 Amazonブラックフライデー",
+ "start_at": "2026-12-04T20:00:00Z",
+ "end_at": "2026-12-07T23:59+09:00",
+ "id": "bad-utc"
+}
