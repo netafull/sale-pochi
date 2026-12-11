@@ -130,16 +130,18 @@ class TestRealRecurring(unittest.TestCase):
         self.assertEqual(days("yahoo-first-day"), [1])
         self.assertEqual(days("yahoo-kanshaday"), [11, 22])
 
-    def test_unconfirmed_schedule_is_not_expanded(self):
-        self.assertIsNone(self.by_id["yahoo-premium-sunday"]["schedule"])
-        self.assertEqual(sc.expand_rule(self.by_id["yahoo-premium-sunday"], 2026, 12), [])
+    def test_ikuji_and_premium_sunday(self):
+        days = lambda i: [x.day for x in sc.expand_rule(self.by_id[i], 2026, 12)]  # noqa: E731
+        self.assertEqual(days("rakuten-ikuji-no-hi"), [18, 19, 20])
+        # プレミアムな日曜日は公式で確認できた日付だけ
+        self.assertEqual(days("yahoo-premium-sunday"), [6, 13])
+        self.assertEqual(sc.expand_rule(self.by_id["yahoo-premium-sunday"], 2027, 1), [])
 
-    def test_unconfirmed_fields_stay_empty(self):
-        # 資料に無い項目を推測で埋めていない
+    def test_official_fields_are_https_and_dated(self):
         for r in self.rules:
-            self.assertEqual(r["official_url"], "")
-        self.assertIsNone(self.by_id["rakuten-goaiko-kanshaday"]["entry_required"])
-        self.assertEqual(self.by_id["rakuten-5-0"]["hours"], "")
+            if r["official_url"]:
+                self.assertTrue(r["official_url"].startswith("https://"))
+                self.assertTrue(r["verified_at"], r["id"])
 
 
 if __name__ == "__main__":

@@ -55,7 +55,8 @@ class TempData:
         for name in self.event_files:
             shutil.copy(self.events_src / f"{name}.json", base / "data" / "events" / f"{name}.json")
         if self.recurring:
-            shutil.copy(ROOT / "data" / "recurring.json", base / "data" / "recurring.json")
+            # 表示のテストは実データの更新に左右されないよう、固定の定例ルール(初期版の写し)を使う
+            shutil.copy(FIXTURES / "recurring.json", base / "data" / "recurring.json")
         self.base = base
         return base
 
