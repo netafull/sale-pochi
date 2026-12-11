@@ -7,12 +7,12 @@
    "title": "5と0のつく日",
    "schedule": {"type": "monthly_days", "days": [5, 10, 15, 20, 25, 30]},
    "hours": "",
-   "benefit": "楽天カード利用で合計4倍（上限1,000ポイント）",
+   "benefit": "楽天カード利用で4倍（上限は月間合計1,000ポイント）。楽天カード決済が必要",
    "benefit_as_of": "2026-12",
    "entry_required": true,
-   "official_url": "",
-   "basis": "research-rakuten-yodobashi.md 1-3 表「5と0のつく日」(毎月5日・10日・15日・20日・25日・30日、楽天カード利用で合計4倍・上限1,000ポイント、エントリーは開催日ごと)。出典は第三者まとめ(paynomi.com等)で公式未確認。時間帯の記載なし",
-   "verified_at": ""
+   "official_url": "https://event.rakuten.co.jp/card/pointday/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリーは開催日ごと、期間中にエントリーすればエントリー前の買い物も対象",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "rakuten-wonderful-day",
@@ -20,12 +20,12 @@
    "title": "ワンダフルデー",
    "schedule": {"type": "monthly_days", "days": [1]},
    "hours": "",
-   "benefit": "ポイント3倍（3,000円以上の購入が対象）",
+   "benefit": "全ショップ3倍（上限1,000ポイント）。エントリー後の買い物合計3,000円（税込）以上",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-rakuten-yodobashi.md 1-3 表「ワンダフルデー」(毎月1日・ポイント3倍)、1-5 表(3,000円以上の購入が対象)。エントリー要否・時間帯の記載なし",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://event.rakuten.co.jp/campaign/point-up/wonderfulday/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリー前の買い物は対象外",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "rakuten-goaiko-kanshaday",
@@ -33,25 +33,25 @@
    "title": "ご愛顧感謝デー",
    "schedule": {"type": "monthly_days", "days": [18]},
    "hours": "",
-   "benefit": "最大4倍",
+   "benefit": "会員ランク別にダイヤモンド4倍／プラチナ3倍／ゴールド2倍（上限1,000ポイント）。対象はゴールド以上の会員",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-rakuten-yodobashi.md 1-3 表「ご愛顧感謝デー」(毎月18日・最大4倍)。エントリー要否・時間帯の記載なし",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://event.rakuten.co.jp/campaign/rank/point/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリー前の買い物は対象外",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "rakuten-ikuji-no-hi",
    "platform": "rakuten",
    "title": "育児の日",
-   "schedule": {"type": "monthly_days", "days": [18]},
-   "hours": "",
-   "benefit": "ベビー・キッズ用品が5倍",
+   "schedule": {"type": "monthly_days", "days": [18, 19, 20]},
+   "hours": "18日10:00〜21日9:59",
+   "benefit": "ベビー・キッズ用品の対象アイテムで5倍（初めて・1年ぶりの購入は10倍、楽天ママ割メンバーはさらに＋2倍。上限は5倍分500・10倍分1,125・ママ割分100ポイント）",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-rakuten-yodobashi.md 1-3 表「育児の日」(毎月18日・ベビー・キッズ用品が5倍)。エントリー要否・時間帯の記載なし。ご愛顧感謝デーと同じ日でも両方出す(オーナー決定 2026-12-11)",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://event.rakuten.co.jp/baby/192campaign/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリーは開催日ごと、エントリー前の買い物は対象外。ご愛顧感謝デーと同じ18日でも両方出す(オーナー決定 2026-12-11)",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "yahoo-5-day",
@@ -59,12 +59,12 @@
    "title": "5のつく日",
    "schedule": {"type": "monthly_days", "days": [5, 15, 25]},
    "hours": "0:00〜23:59",
-   "benefit": "＋4％、上限2,000pt",
+   "benefit": "＋4％（上限1回2,000円相当）。PayPayクレジット・PayPay残高等・PayPayカードでの支払いが対象",
    "benefit_as_of": "2026-12",
    "entry_required": true,
-   "official_url": "",
-   "basis": "research-amazon-yahoo.md Yahoo!「2. 開始日・終了日」(毎月5日・15日・25日の0:00〜23:59、開催日ごとにエントリーが必要)、「3. 毎月の定例」表(＋4％、上限2,000pt)。出典は第三者まとめ(appllio.com等)で公式未確認",
-   "verified_at": ""
+   "official_url": "https://shopping.yahoo.co.jp/promotion/campaign/5day/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリー後の注文のみ対象",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "yahoo-first-day",
@@ -72,12 +72,12 @@
    "title": "ファーストデイ",
    "schedule": {"type": "monthly_days", "days": [1]},
    "hours": "",
-   "benefit": "＋3％、上限2,000pt",
+   "benefit": "＋3％（上限2,000円相当）。1注文3,000円以上。プレミアムな日曜日・爆買WEEKと重なる日は開催なし",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表(毎月1日・＋3％・上限2,000pt)。エントリー要否・時間帯の記載なし",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://shopping.yahoo.co.jp/promotion/campaign/firstday/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリー後の注文のみ対象。重なる日の非開催はルール展開では外せないので、骨格に注記している",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "yahoo-kanshaday",
@@ -85,25 +85,25 @@
    "title": "ヤフショ感謝デー",
    "schedule": {"type": "monthly_days", "days": [11, 22]},
    "hours": "",
-   "benefit": "シルバー＋4％／ゴールド＋5％、上限1,000pt",
+   "benefit": "ヤフショランク別にシルバー＋4％／ゴールド＋5％（上限1,000円相当）。対象ストアのBONUS商品のみ。プレミアムな日曜日や大型企画と重なる日は開催なし",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表(毎月11日・22日、シルバー＋4％／ゴールド＋5％、上限1,000pt)。エントリー要否・時間帯の記載なし",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://shopping.yahoo.co.jp/promotion/campaign/pointrank/",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。エントリー後の注文のみ対象。重なる日の非開催はルール展開では外せないので、骨格に注記している",
+   "verified_at": "2026-12-11"
   },
   {
    "id": "yahoo-premium-sunday",
    "platform": "yahoo",
    "title": "プレミアムな日曜日",
-   "schedule": null,
+   "schedule": {"type": "dates", "dates": ["2026-12-06", "2026-12-13"]},
    "hours": "",
-   "benefit": "＋5％、上限3,000pt",
+   "benefit": "＋5％（上限3,000円相当）。1注文5,000円以上、対象ストアのBONUS商品のみ",
    "benefit_as_of": "2026-12",
-   "entry_required": null,
-   "official_url": "",
-   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表は「月3〜4回の日曜日・＋5％・上限3,000pt」、「2.」は「指定された日曜日」とだけあり、毎週の日曜日か、第何日曜日かが資料で確認できない。固定ルールでは決まらず、発表された日付を手動で登録する形になる(マルの中間報告)。日付はまだ入れていない(公式未確認)ので schedule を null にしてカレンダーに出さない。確認できたら {\"type\": \"dates\", \"dates\": [\"YYYY-MM-DD\", ...]} を入れる(ADDING_AN_EVENT.md)",
-   "verified_at": ""
+   "entry_required": true,
+   "official_url": "https://shopping.yahoo.co.jp/promotion/campaign/lypsunday",
+   "basis": "マルが公式ページで確認(2026-12-11、連絡ノート「定例日の公式確認の結果」)。開催日は公式が指定する日曜だけで、公式で確認できた日付だけを入れる。2026-12-27以降は未確認",
+   "verified_at": "2026-12-11"
   }
  ]
 }
