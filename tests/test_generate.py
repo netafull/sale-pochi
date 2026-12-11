@@ -177,9 +177,17 @@ class TestWithEvents(unittest.TestCase):
 
     def test_ga_and_ads(self):
         top = read(self.docs / "index.html")
-        self.assertNotIn("googletagmanager", top)            # GA4 は空の間はタグを出さない
+        import json as _json
+        ga = _json.loads((helpers.ROOT / "config.json").read_text(encoding="utf-8")).get("ga_measurement_id", "")
+        if ga:
+            self.assertIn(f"googletagmanager.com/gtag/js?id={ga}", top)
+        else:
+            self.assertNotIn("googletagmanager", top)        # GA4 は空の間はタグを出さない
         self.assertIn("pagead2.googlesyndication.com", top)
-        self.assertIn("当サイトはGoogle AdSenseを掲載しています。Cookieを使うことがあります。", top)
+        if ga:
+            self.assertIn("当サイトはGoogle AdSenseを掲載し、Googleアナリティクスを使っています。いずれもCookieを使うことがあります。", top)
+        else:
+            self.assertIn("当サイトはGoogle AdSenseを掲載しています。Cookieを使うことがあります。", top)
         self.assertIn("関係のない非公式サイトです", top)
         self.assertIn("ポチフル", top)
 
