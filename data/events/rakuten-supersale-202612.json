@@ -1,0 +1,14 @@
+{
+ "id": "rakuten-supersale-202612",
+ "platform": "rakuten",
+ "title": "楽天スーパーSALE",
+ "kind": "large",
+ "start_at": "2026-12-04T20:00:00+09:00",
+ "end_at": "2026-12-11T01:59:00+09:00",
+ "benefit": "ショップ買いまわりで最大10倍（1ショップ税込1,000円以上）、獲得上限7,000ポイント（期間限定）。ラクマ特典+1倍・上限1,500ポイント",
+ "entry_required": true,
+ "official_url": "https://event.rakuten.co.jp/campaign/supersale/",
+ "source_url": "https://corp.rakuten.co.jp/news/update/2026/1203_01.html",
+ "first_seen": "2026-12-11",
+ "last_seen": "2026-12-11"
+}
