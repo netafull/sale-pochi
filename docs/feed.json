@@ -3,6 +3,18 @@
  "site": "sale",
  "site_name": "セールカレンダーポチ",
  "site_url": "https://sale.netaful.jp/",
- "generated": "2026-12-11T15:06:38+09:00",
- "items": []
+ "generated": "2026-12-11T15:21:10+09:00",
+ "items": [
+  {
+   "id": "sale:yahoo-ppf-202612",
+   "title": "超PayPay祭",
+   "url": "https://sale.netaful.jp/events/yahoo-ppf-202612/",
+   "date": "2026-12-11",
+   "note": "12/21まで 合計購入金額5,000円以上で+4%、20,000円以上で+7%（期間限定PayPayポイント）。毎日の特典と合わせ最大21%（特典ごとに付与上限あり）",
+   "brand": "Yahoo!ショッピング",
+   "source": "sale",
+   "source_name": "セールカレンダーポチ",
+   "icon": null
+  }
+ ]
 }

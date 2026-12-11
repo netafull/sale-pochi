@@ -8,7 +8,7 @@ Kindle固有のセールは電書ポチの担当なので扱わない。ポチ�
 サイトは「データ → 毎朝の再生成」だけで動く（再生成しないと、今日の位置・開催中/終了の表示が古くなるため、毎朝やる）。
 pip依存なしのPython標準ライブラリだけ（Python 3.9 以上）。
 
-サイトのアクセント色は **仮** のティール `#00695C`（ダークモード `#4DB6AC`）、プラットフォーム色も **仮**（`config.json` の `site_accent` / `site_accent_dark` / `platforms[].color` で差し替え）。
+サイトのアクセント色は赤紫 `#8E24AA`（ダークモード `#CE93D8`。2026-12-11、オーナーがモルに一任して決定。ポチシリーズの他サイトと、カレンダーのプラットフォーム4色のどれとも重ならない色）。アイコンは pochi-branding の共通デザイン。プラットフォーム色は仮のまま（`config.json` の `site_accent` / `site_accent_dark` / `platforms[].color` で差し替え）。
 アイコンは未作成。`config.json` の `assets`（`logo` / `favicon` / `apple_touch_icon` / `ogp`）にファイル名を書き、画像を `docs/assets/` に置くと自動で参照される（置かれていなければ何も出さない）。
 
 ## 使い方
