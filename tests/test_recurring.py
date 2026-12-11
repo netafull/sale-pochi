@@ -119,7 +119,7 @@ class TestRealRecurring(unittest.TestCase):
 
     def test_loads_without_warnings(self):
         self.assertEqual(self.warnings, [])
-        self.assertEqual(len(self.rules), 7)
+        self.assertEqual(len(self.rules), 8)
 
     def test_dates_december_2026(self):
         days = lambda i: [x.day for x in sc.expand_rule(self.by_id[i], 2026, 12)]  # noqa: E731
