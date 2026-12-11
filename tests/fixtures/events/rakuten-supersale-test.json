@@ -1,0 +1,14 @@
+{
+ "benefit": "ショップ買いまわり最大10倍（テスト用の値）",
+ "entry_required": true,
+ "official_url": "https://example.test/event",
+ "source_url": "https://example.test/press",
+ "first_seen": "2026-12-01",
+ "last_seen": "2026-12-09",
+ "kind": "large",
+ "platform": "rakuten",
+ "title": "テスト用 楽天スーパーSALE",
+ "start_at": "2026-12-04T20:00:00+09:00",
+ "end_at": "2026-12-11T01:59:00+09:00",
+ "id": "rakuten-supersale-test"
+}

@@ -1,0 +1,96 @@
+{
+ "_comment": "毎月のお得な日のルール。日付はここから月ごとに展開する(scripts/sale_common.py の expand_rule)。資料(sale-pochi の research-*.md)に書かれた事実だけを入れ、資料で確認できない項目は空にしている。verified_at が空のルールは、公式ページでの再確認がまだ(資料は第三者まとめを含む)。schedule が null のルールはカレンダーに出さない。",
+ "rules": [
+  {
+   "id": "rakuten-5-0",
+   "platform": "rakuten",
+   "title": "5と0のつく日",
+   "schedule": {"type": "monthly_days", "days": [5, 10, 15, 20, 25, 30]},
+   "hours": "",
+   "benefit": "楽天カード利用で合計4倍（上限1,000ポイント）",
+   "benefit_as_of": "2026-12",
+   "entry_required": true,
+   "official_url": "",
+   "basis": "research-rakuten-yodobashi.md 1-3 表「5と0のつく日」(毎月5日・10日・15日・20日・25日・30日、楽天カード利用で合計4倍・上限1,000ポイント、エントリーは開催日ごと)。出典は第三者まとめ(paynomi.com等)で公式未確認。時間帯の記載なし",
+   "verified_at": ""
+  },
+  {
+   "id": "rakuten-wonderful-day",
+   "platform": "rakuten",
+   "title": "ワンダフルデー",
+   "schedule": {"type": "monthly_days", "days": [1]},
+   "hours": "",
+   "benefit": "ポイント3倍（3,000円以上の購入が対象）",
+   "benefit_as_of": "2026-12",
+   "entry_required": null,
+   "official_url": "",
+   "basis": "research-rakuten-yodobashi.md 1-3 表「ワンダフルデー」(毎月1日・ポイント3倍)、1-5 表(3,000円以上の購入が対象)。エントリー要否・時間帯の記載なし",
+   "verified_at": ""
+  },
+  {
+   "id": "rakuten-goaiko-kanshaday",
+   "platform": "rakuten",
+   "title": "ご愛顧感謝デー",
+   "schedule": {"type": "monthly_days", "days": [18]},
+   "hours": "",
+   "benefit": "最大4倍",
+   "benefit_as_of": "2026-12",
+   "entry_required": null,
+   "official_url": "",
+   "basis": "research-rakuten-yodobashi.md 1-3 表「ご愛顧感謝デー」(毎月18日・最大4倍)。エントリー要否・時間帯の記載なし",
+   "verified_at": ""
+  },
+  {
+   "id": "yahoo-5-day",
+   "platform": "yahoo",
+   "title": "5のつく日",
+   "schedule": {"type": "monthly_days", "days": [5, 15, 25]},
+   "hours": "0:00〜23:59",
+   "benefit": "＋4％、上限2,000pt",
+   "benefit_as_of": "2026-12",
+   "entry_required": true,
+   "official_url": "",
+   "basis": "research-amazon-yahoo.md Yahoo!「2. 開始日・終了日」(毎月5日・15日・25日の0:00〜23:59、開催日ごとにエントリーが必要)、「3. 毎月の定例」表(＋4％、上限2,000pt)。出典は第三者まとめ(appllio.com等)で公式未確認",
+   "verified_at": ""
+  },
+  {
+   "id": "yahoo-first-day",
+   "platform": "yahoo",
+   "title": "ファーストデイ",
+   "schedule": {"type": "monthly_days", "days": [1]},
+   "hours": "",
+   "benefit": "＋3％、上限2,000pt",
+   "benefit_as_of": "2026-12",
+   "entry_required": null,
+   "official_url": "",
+   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表(毎月1日・＋3％・上限2,000pt)。エントリー要否・時間帯の記載なし",
+   "verified_at": ""
+  },
+  {
+   "id": "yahoo-kanshaday",
+   "platform": "yahoo",
+   "title": "ヤフショ感謝デー",
+   "schedule": {"type": "monthly_days", "days": [11, 22]},
+   "hours": "",
+   "benefit": "シルバー＋4％／ゴールド＋5％、上限1,000pt",
+   "benefit_as_of": "2026-12",
+   "entry_required": null,
+   "official_url": "",
+   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表(毎月11日・22日、シルバー＋4％／ゴールド＋5％、上限1,000pt)。エントリー要否・時間帯の記載なし",
+   "verified_at": ""
+  },
+  {
+   "id": "yahoo-premium-sunday",
+   "platform": "yahoo",
+   "title": "プレミアムな日曜日",
+   "schedule": null,
+   "hours": "",
+   "benefit": "＋5％、上限3,000pt",
+   "benefit_as_of": "2026-12",
+   "entry_required": null,
+   "official_url": "",
+   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表は「月3〜4回の日曜日・＋5％・上限3,000pt」、「2.」は「指定された日曜日」とだけあり、毎週の日曜日か、第何日曜日かが資料で確認できない。日程が確定するまで schedule を null にしてカレンダーに出さない(確認できたら weekly か nth_weekday を入れる)",
+   "verified_at": ""
+  }
+ ]
+}
