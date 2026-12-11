@@ -71,7 +71,7 @@ class TestWithEvents(unittest.TestCase):
         top = read(self.docs / "index.html")
         self.assertIn("2026年12月のセール・お得な日カレンダー", top)
         self.assertIn('class="cal-grid"', top)
-        self.assertIn('class="cal-list"', top)
+        self.assertIn('class="cal-m"', top)
         self.assertIn("テスト用 楽天スーパーSALE", top)
         self.assertIn('href="/events/rakuten-supersale-test/"', top)
         self.assertIn("楽天 5と0のつく日", top)          # 定例の札
@@ -182,6 +182,114 @@ class TestWithEvents(unittest.TestCase):
         self.assertIn("当サイトはGoogle AdSenseを掲載しています。Cookieを使うことがあります。", top)
         self.assertIn("関係のない非公式サイトです", top)
         self.assertIn("ポチフル", top)
+
+
+class TestMobileCalendar(unittest.TestCase):
+    """狭い画面用: 7列のマス目の印・ほか n件・詳細パネル(今日の静的出力と日ごとのデータ)。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._ctx = TempData(ALL)
+        cls.base = cls._ctx.__enter__()
+        cls.docs = build(cls.base)
+        cls.top = read(cls.docs / "index.html")
+        cls.mobile = cls.top[cls.top.index('class="cal-m"'):cls.top.index('class="cal-legend"')]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._ctx.__exit__()
+
+    def cell(self, iso):
+        i = self.mobile.index(f'data-date="{iso}"')
+        return self.mobile[i:self.mobile.index("</button>", i)]
+
+    def test_grid_has_one_button_per_day_and_dow_header(self):
+        self.assertEqual(self.mobile.count('<button type="button" class="mc'), 31)
+        self.assertIn('class="mdow sun"', self.mobile)
+        self.assertIn('class="mdow sat"', self.mobile)
+
+    def test_marks_use_platform_letters_and_colors(self):
+        c = self.cell("2026-12-01")     # Amazon BF・楽天ワンダフルデー・Yahoo!ファーストデイ = 3件ちょうど
+        self.assertIn('<span class="mk" data-platform="amazon">A</span>', c)
+        self.assertIn('<span class="mk" data-platform="rakuten">楽</span>', c)
+        self.assertIn('<span class="mk" data-platform="yahoo">Y</span>', c)
+        self.assertEqual(c.count('class="mk"'), 3)
+        self.assertNotIn("ほか", c)
+
+    def test_more_label_when_marks_overflow(self):
+        c = self.cell("2026-12-05")     # Amazon BF・楽天SS・楽天5と0・Yahoo!5のつく日 = 4件 → 印3つ+ほか1件
+        self.assertEqual(c.count('class="mk"'), 3)
+        self.assertIn('<span class="mmore">ほか1件</span>', c)
+        self.assertIn('aria-label="12月5日、4件"', c)
+        self.assertNotIn("ほか", self.cell("2026-12-10"))       # ヨドバシ+楽天5と0 = 2件
+
+    def test_today_is_highlighted_and_panel_is_static(self):
+        c = self.mobile[self.mobile.index('class="mc today"'):]
+        self.assertIn('data-date="2026-12-10"', c[:200])
+        self.assertIn('aria-pressed="true"', c[:200])
+        self.assertIn('<span class="mt">今日</span>', c[:400])
+        self.assertIn('<div class="dp" id="dp-2026-12-10">', self.mobile)      # 今日のパネルは hidden なし
+        self.assertNotIn('id="dp-2026-12-10" hidden', self.mobile)
+        self.assertIn('id="dp-2026-12-11" hidden', self.mobile)               # 他の日は hidden
+        self.assertIn("2026年12月10日（木）（今日）", self.mobile)
+
+    def test_panel_content_for_a_day(self):
+        i = self.mobile.index('id="dp-2026-12-04"')
+        panel = self.mobile[i:self.mobile.index("</div></div>", i)]
+        self.assertIn("テスト用 楽天スーパーSALE", panel)
+        self.assertIn("期間：12/4(金) 20:00 〜 12/11(金) 1:59", panel)
+        self.assertIn("ショップ買いまわり最大10倍", panel)
+        self.assertIn('href="/events/rakuten-supersale-test/"', panel)
+        i = self.mobile.index('id="dp-2026-12-15"')
+        panel = self.mobile[i:self.mobile.index("</div></div>", i)]
+        self.assertIn("5と0のつく日", panel)
+        self.assertIn("楽天カード利用で合計4倍", panel)
+        self.assertIn("5のつく日", panel)
+        self.assertIn("0:00〜23:59", panel)
+        i = self.mobile.index('id="dp-2026-12-13"')
+        self.assertIn("予定はありません", self.mobile[i:i + 300])
+
+    def test_open_ended_event_period(self):
+        i = self.mobile.index('id="dp-2026-12-09"')
+        self.assertIn("12/8(火) 10:00 〜（終了日時は公式発表なし）", self.mobile[i:i + 900])
+
+    def test_cells_are_keyboard_buttons_with_labels(self):
+        self.assertIn('aria-label="12月5日、4件"', self.mobile)
+        self.assertIn('aria-label="12月13日、予定なし"', self.mobile)
+        self.assertIn("addEventListener('click'", self.top)
+
+    def test_wide_grid_still_present(self):
+        self.assertIn('class="cal-grid"', self.top)
+        self.assertIn("@media (max-width: 720px)", self.top)
+
+    def test_other_month_initial_day_is_first_day_with_entries(self):
+        m = read(self.docs / "calendar/2027-01/index.html")
+        m = m[m.index('class="cal-m"'):]
+        # 1/1 はワンダフルデー等があるので1日が初期表示
+        self.assertIn('<div class="dp" id="dp-2027-01-01">', m)
+        self.assertNotIn("今日</span>", m[:m.index('class="cal-legend"')])
+
+    def test_month_with_nothing_starts_on_the_first(self):
+        with TempData([], recurring=False) as b3:
+            docs = build(b3)
+            m = read(docs / "calendar/2027-03/index.html")
+            self.assertIn('<div class="dp" id="dp-2027-03-01">', m)
+            self.assertIn("予定はありません", m)
+
+    def test_dates_rule_expands_into_mobile_cells(self):
+        with TempData([], recurring=False) as b4:
+            helpers.write_json(b4 / "data" / "recurring.json", {"rules": [
+                {"id": "yahoo-sun", "platform": "yahoo", "title": "プレミアムな日曜日", "benefit": "＋5％",
+                 "schedule": {"type": "dates", "dates": ["2026-12-13", "2026-12-13", "2027-01-10"]}}]})
+            docs = build(b4)
+            top = read(docs / "index.html")
+            self.assertIn("Yahoo! プレミアムな日曜日", top)
+            m = top[top.index('class="cal-m"'):]
+            i = m.index('data-date="2026-12-13"')
+            self.assertIn('data-platform="yahoo">Y<', m[i:m.index("</button>", i)])
+            self.assertEqual(top.count("Yahoo! プレミアムな日曜日"), 1)   # 重複は1つ
+            self.assertEqual(sorted(sc.expand_rule(sc.load_recurring(b4 / "data" / "recurring.json")[0][0], 2027, 1)),
+                             [d("2027-01-10")])
 
 
 class TestZeroEvents(unittest.TestCase):

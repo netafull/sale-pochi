@@ -89,7 +89,7 @@
    "benefit_as_of": "2026-12",
    "entry_required": null,
    "official_url": "",
-   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表は「月3〜4回の日曜日・＋5％・上限3,000pt」、「2.」は「指定された日曜日」とだけあり、毎週の日曜日か、第何日曜日かが資料で確認できない。日程が確定するまで schedule を null にしてカレンダーに出さない(確認できたら weekly か nth_weekday を入れる)",
+   "basis": "research-amazon-yahoo.md Yahoo!「3. 毎月の定例」表は「月3〜4回の日曜日・＋5％・上限3,000pt」、「2.」は「指定された日曜日」とだけあり、毎週の日曜日か、第何日曜日かが資料で確認できない。固定ルールでは決まらず、発表された日付を手動で登録する形になる(マルの中間報告)。日付はまだ入れていない(公式未確認)ので schedule を null にしてカレンダーに出さない。確認できたら {\"type\": \"dates\", \"dates\": [\"YYYY-MM-DD\", ...]} を入れる(ADDING_AN_EVENT.md)",
    "verified_at": ""
   }
  ]

@@ -69,6 +69,33 @@ class TestExpand(unittest.TestCase):
         self.assertEqual(sc.schedule_text(rule({"type": "nth_weekday", "weekday": "sun", "nth": [1, -1]})), "毎月第1・最終日曜日")
 
 
+class TestDatesType(unittest.TestCase):
+    def test_expand_only_that_month_sorted_and_deduped(self):
+        r = rule({"type": "dates", "dates": ["2026-12-20", "2026-12-06", "2026-12-06", "2027-01-03", "2026-11-29"]})
+        self.assertEqual(sc.expand_rule(r, 2026, 12), [d("2026-12-06"), d("2026-12-20")])
+        self.assertEqual(sc.expand_rule(r, 2027, 1), [d("2027-01-03")])
+        self.assertEqual(sc.expand_rule(r, 2026, 10), [])           # 範囲外の月には出ない
+
+    def test_range_and_next_dates(self):
+        r = rule({"type": "dates", "dates": ["2026-12-06", "2027-01-03"]})
+        self.assertEqual(sorted(sc.rule_dates_in_range([r], d("2026-12-01"), d("2026-12-31"))), [d("2026-12-06")])
+        self.assertEqual(sc.next_dates(r, d("2026-12-07"), 2), [d("2027-01-03")])
+
+    def test_empty_list_is_valid_and_expands_to_nothing(self):
+        r = rule({"type": "dates", "dates": []})
+        self.assertEqual(sc.expand_rule(r, 2026, 12), [])
+
+    def test_invalid_dates_are_rejected(self):
+        for bad in (["2026-02-30"], ["2026/12/06"], ["2026-12-6"], [20261206], "2026-12-06", ["2026-12-06", "x"]):
+            out, errs = sc.validate_rule({"id": "yahoo-x", "platform": "yahoo", "title": "x",
+                                          "schedule": {"type": "dates", "dates": bad}})
+            self.assertIsNone(out, bad)
+            self.assertTrue(errs)
+
+    def test_schedule_text(self):
+        self.assertIn("発表", sc.schedule_text(rule({"type": "dates", "dates": ["2026-12-06"]})))
+
+
 class TestValidateRule(unittest.TestCase):
     def test_bad_schedules(self):
         for bad in ({"type": "daily"}, {"type": "monthly_days", "days": []}, {"type": "monthly_days", "days": [32]},

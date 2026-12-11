@@ -22,7 +22,8 @@
    "short": "Amazon",
    "color": "#A65600",
    "color_dark": "#FFB74D",
-   "official_url": "https://www.amazon.co.jp/"
+   "official_url": "https://www.amazon.co.jp/",
+   "mark": "A"
   },
   {
    "slug": "rakuten",
@@ -30,7 +31,8 @@
    "short": "楽天",
    "color": "#B71C1C",
    "color_dark": "#EF9A9A",
-   "official_url": "https://www.rakuten.co.jp/"
+   "official_url": "https://www.rakuten.co.jp/",
+   "mark": "楽"
   },
   {
    "slug": "yahoo",
@@ -38,7 +40,8 @@
    "short": "Yahoo!",
    "color": "#1565C0",
    "color_dark": "#90CAF9",
-   "official_url": "https://shopping.yahoo.co.jp/"
+   "official_url": "https://shopping.yahoo.co.jp/",
+   "mark": "Y"
   },
   {
    "slug": "yodobashi",
@@ -46,7 +49,8 @@
    "short": "ヨドバシ",
    "color": "#455A64",
    "color_dark": "#B0BEC5",
-   "official_url": "https://www.yodobashi.com/"
+   "official_url": "https://www.yodobashi.com/",
+   "mark": "ヨ"
   }
  ],
  "calendar_months_back": 2,

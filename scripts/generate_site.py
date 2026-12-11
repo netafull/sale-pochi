@@ -248,20 +248,36 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .rb:hover { background: var(--line); }
 .cal-legend { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; font-size: 12px; color: var(--muted); }
 .cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-.cal-list { display: none; }
-.cal-list ol { list-style: none; }
-.cal-list .day { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-.cal-list .day.today { border-color: var(--accent); }
-.cal-list .dh { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-.cal-list .dh .tg { font-size: 11px; color: var(--accent); margin-left: 6px; }
-.cal-list li.row { font-size: 13px; padding: 3px 0; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
-.cal-list .pb { font-size: 10px; font-weight: 700; color: #fff; border-radius: 4px; padding: 0 6px; flex-shrink: 0; }
-.cal-list .sub { color: var(--muted); font-size: 11px; }
-.cal-list a { text-decoration: none; }
-.cal-list a:hover { text-decoration: underline; }
+.cal-m { display: none; }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.mdow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.mdow.sun, .mc.sun .mn { color: #c62828; } .mdow.sat, .mc.sat .mn { color: #1565c0; }
+.mc { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 60px; padding: 3px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.mc.out { background: transparent; border-color: transparent; cursor: default; opacity: .45; min-height: 30px; }
+.mc .mn { font-size: 12px; font-weight: 700; line-height: 1.2; }
+.mc .mt { font-size: 9px; font-weight: 700; color: var(--accent); line-height: 1; }
+.mc.today { border: 2px solid var(--accent); padding: 2px; }
+.mc[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.mc:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mks { display: flex; flex-wrap: wrap; gap: 2px; }
+.mk { display: inline-block; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 3px; font-size: 9px; font-weight: 700;
+  line-height: 14px; text-align: center; color: #fff; }
+.mmore { font-size: 9px; color: var(--muted); line-height: 1.1; }
+.dpanels { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.dp-title { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+.dp[hidden] { display: none; }
+.dp-h { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.dp ul { list-style: none; }
+.dp li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.dp li a { font-weight: 700; text-decoration: none; margin-left: 6px; color: var(--text); }
+.dp li a:hover { text-decoration: underline; }
+.dp .pb { font-size: 10px; font-weight: 700; color: #fff; border-radius: 4px; padding: 1px 6px; }
+.dp-sub { font-size: 12px; color: var(--muted); }
+.narrow-only { display: none; }
 @media (max-width: 720px) {
-  .cal-grid { display: none; }
-  .cal-list { display: block; }
+  .cal-grid, .wide-only { display: none; }
+  .cal-m, .narrow-only { display: block; }
 }
 .dailytable { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; }
@@ -283,12 +299,12 @@ def build_css() -> str:
     css = css.replace("--accent: #4DB6AC;", f"--accent: {accent_dark};")  # ダークモードのアクセント色
     per = "".join(
         f'.item[data-platform="{p["slug"]}"] .badge, .bar[data-platform="{p["slug"]}"], '
-        f'.cal-list .pb[data-platform="{p["slug"]}"], .yearlist .pb[data-platform="{p["slug"]}"], '
+        f'.dp .pb[data-platform="{p["slug"]}"], .mk[data-platform="{p["slug"]}"], .yearlist .pb[data-platform="{p["slug"]}"], '
         f'.chain-badge[data-platform="{p["slug"]}"] {{ background: var(--p-{p["slug"]}); }}\n'
         f'.rb[data-platform="{p["slug"]}"] {{ --rc: var(--p-{p["slug"]}); }}\n'
         f'.cal-legend i[data-platform="{p["slug"]}"] {{ background: var(--p-{p["slug"]}); }}\n'
         for p in platforms())
-    dark_text = ("@media (prefers-color-scheme: dark) { .item .badge, .chain-badge, .bar, .cal-list .pb, .yearlist .pb "
+    dark_text = ("@media (prefers-color-scheme: dark) { .item .badge, .chain-badge, .bar, .dp .pb, .mk, .yearlist .pb "
                  "{ color: #101514; } .dnum.today b { color: #101514; } }\n")
     return css + per + dark_text
 
@@ -658,39 +674,107 @@ def render_calendar(year: int, month: int, events: list, rules: list, today: dat
         rows.append("\n".join(parts))
     grid = f'<div class="cal-grid" role="group" aria-label="{esc(month_label(year, month))}の月間カレンダー">\n{head}\n' + "\n".join(rows) + "\n</div>"
 
-    # 狭い画面用: その月の日ごとのリスト(何かある日だけ)
-    days = []
-    d = datetime.date(year, month, 1)
-    while d.month == month:
-        evs = sc.events_on(events, d, today)
-        rs = by_date.get(d, [])
-        if evs or rs or d == today:
-            lis = []
-            for ev in evs:
-                if sc.at_jst(d) <= ev["_start"] < sc.at_jst(d) + datetime.timedelta(days=1):
-                    sub = f"{sc.hm(ev['_start'])} 開始"
-                elif ev["_end_x"] is not None and sc.end_date_of(ev) == d:
-                    sub = f"{sc.hm(sc.parse_jst(ev['end_at'])[0])} 終了"
-                else:
-                    sub = "開催中"
-                lis.append(f'<li class="row"><span class="pb" data-platform="{esc(ev["platform"])}">{esc(pf(ev["platform"])["short"])}</span>'
-                           f'<a href="/{esc(event_url(ev))}">{esc(ev["title"])}</a><span class="sub">{esc(sub)}</span></li>')
-            for r in rs:
-                sub = " ".join(x for x in (r["hours"], r["benefit"]) if x)
-                lis.append(f'<li class="row"><span class="pb" data-platform="{esc(r["platform"])}">{esc(pf(r["platform"])["short"])}</span>'
-                           f'<a href="/daily/#{esc(r["id"])}">{esc(r["title"])}</a><span class="sub">{esc(sub)}</span></li>')
-            tg = '<span class="tg">今日</span>' if d == today else ""
-            inner = "".join(lis) if lis else '<li class="row"><span class="sub">記録している予定はありません</span></li>'
-            cls_day = "day today" if d == today else "day"
-            days.append(f'<li class="{cls_day}" id="d{d.day}"><div class="dh">{esc(sc.jp_date(d))}{tg}</div>'
-                        f'<ul style="list-style:none">{inner}</ul></li>')
-        d += datetime.timedelta(days=1)
-    lst = ('<div class="cal-list" aria-label="日ごとのリスト">'
-           + ("<ol>" + "\n".join(days) + "</ol>" if days else "<p class='empty'>この月に記録している予定はありません。</p>") + "</div>")
+    mobile = render_mobile_calendar(year, month, weeks, events, by_date, today)
     legend = ('<div class="cal-legend">' + "".join(
         f'<span><i data-platform="{esc(p["slug"])}"></i>{esc(p["name"])}</span>' for p in platforms())
-        + "<span>帯＝大型セールの期間 ／ 左の線つきの小さな札＝毎月のお得な日</span></div>")
-    return grid + "\n" + lst + "\n" + legend
+        + "<span class=\"wide-only\">帯＝大型セールの期間 ／ 左の線つきの小さな札＝毎月のお得な日</span>"
+        + "<span class=\"narrow-only\">印＝その日にかかるセール・お得な日（タップで詳細）</span></div>")
+    return grid + "\n" + mobile + "\n" + legend
+
+
+MARKS_PER_CELL = 3
+
+
+def day_entries(d: datetime.date, events: list, by_date: dict, today: datetime.date) -> list:
+    """その日の (種別, 対象) の並び。種別は "event" / "rule"。大型セールが先。"""
+    return [("event", e) for e in sc.events_on(events, d, today)] + [("rule", r) for r in by_date.get(d, [])]
+
+
+def pf_mark(slug: str) -> str:
+    p = pf(slug)
+    return p.get("mark") or p["short"][:1]
+
+
+def _event_period_line(ev: dict) -> str:
+    """詳細パネル用「期間：12/4(金) 20:00 〜 12/11(金) 1:59」。"""
+    def f(dt):
+        return f"{dt.month}/{dt.day}({sc.WEEKDAY_JA[dt.weekday()]}) {sc.hm(dt)}"
+    if ev["end_at"]:
+        return f"{f(ev['_start'])} 〜 {f(sc.parse_jst(ev['end_at'])[0])}"
+    return f"{f(ev['_start'])} 〜（終了日時は公式発表なし）"
+
+
+def render_day_panel(d: datetime.date, entries: list, today: datetime.date, hidden: bool) -> str:
+    tag = "（今日）" if d == today else ""
+    items = []
+    for kind, o in entries:
+        badge = f'<span class="pb" data-platform="{esc(o["platform"])}">{esc(pf(o["platform"])["short"])}</span>'
+        if kind == "event":
+            ben = f'<div class="dp-sub">{esc(o["benefit"])}</div>' if o["benefit"] else ""
+            items.append(f'<li>{badge}<a href="/{esc(event_url(o))}">{esc(o["title"])}</a>'
+                         f'<div class="dp-sub">期間：{esc(_event_period_line(o))}</div>{ben}</li>')
+        else:
+            bits = " ／ ".join(x for x in (sc.schedule_text(o), o["hours"], o["benefit"]) if x)
+            items.append(f'<li>{badge}<a href="/daily/#{esc(o["id"])}">{esc(o["title"])}</a>'
+                         f'<span class="dp-sub"> 毎月のお得な日</span><div class="dp-sub">{esc(bits)}</div></li>')
+    body = ("<ul>" + "".join(items) + "</ul>") if items else '<p class="dp-sub">この日に記録している予定はありません。</p>'
+    return (f'<div class="dp" id="dp-{d.isoformat()}"{" hidden" if hidden else ""}>'
+            f'<div class="dp-h">{esc(sc.jp_date(d))}{tag}</div>{body}</div>')
+
+
+MOBILE_JS = """
+<script>
+(function () {
+  document.querySelectorAll('.cal-m').forEach(function (cal) {
+    var cells = cal.querySelectorAll('.mc');
+    var panels = cal.querySelectorAll('.dp');
+    cells.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var id = 'dp-' + c.getAttribute('data-date');
+        panels.forEach(function (p) { p.hidden = (p.id !== id); });
+        cells.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      });
+    });
+  });
+})();
+</script>
+"""
+
+
+def render_mobile_calendar(year: int, month: int, weeks: list, events: list, by_date: dict, today: datetime.date) -> str:
+    """狭い画面用: 7列のマス目(日付+プラットフォーム色の小さな印)と、選んだ日の詳細パネル。
+    パネルは月の全日ぶんを出し、初期表示以外は hidden(JSで切り替え。JS無しでも初期の日は見える)。"""
+    first_day = datetime.date(year, month, 1)
+    days = [first_day + datetime.timedelta(days=i) for i in range((weeks[-1][-1] - first_day).days + 1)]
+    in_month = [d for d in days if d.month == month]
+    if today.year == year and today.month == month:
+        init = today
+    else:
+        init = next((d for d in in_month if day_entries(d, events, by_date, today)), first_day)
+    dow = "".join(f'<div class="mdow {"sun" if i == 0 else "sat" if i == 6 else ""}">{c}</div>'
+                  for i, c in enumerate(sc.WEEKDAY_JA[6:] + sc.WEEKDAY_JA[:6]))
+    cells, panels = [], []
+    for w in weeks:
+        for i, d in enumerate(w):
+            ents = day_entries(d, events, by_date, today)
+            if d.month != month:
+                cells.append(f'<div class="mc out" aria-hidden="true"><span class="mn">{d.day}</span></div>')
+                continue
+            shown = ents[:MARKS_PER_CELL]   # 1件につき印1つ(プラットフォーム色)。入りきらない分は「ほか n件」
+            marks = "".join(f'<span class="mk" data-platform="{esc(o["platform"])}">{esc(pf_mark(o["platform"]))}</span>'
+                            for _, o in shown)
+            more = len(ents) - len(shown)
+            more_html = f'<span class="mmore">ほか{more}件</span>' if more > 0 else ""
+            cls = ["mc"] + (["today"] if d == today else []) + ([] if i not in (0, 6) else ["sun" if i == 0 else "sat"])
+            tg = '<span class="mt">今日</span>' if d == today else ""
+            label = f"{d.month}月{d.day}日" + (f"、{len(ents)}件" if ents else "、予定なし") + ("、今日" if d == today else "")
+            cells.append(f'<button type="button" class="{" ".join(cls)}" data-date="{d.isoformat()}" '
+                         f'aria-pressed="{"true" if d == init else "false"}" aria-label="{esc(label)}">'
+                         f'<span class="mn">{d.day}</span>{tg}<span class="mks">{marks}</span>{more_html}</button>')
+            panels.append(render_day_panel(d, ents, today, hidden=(d != init)))
+    return ('<div class="cal-m" role="group" aria-label="' + esc(month_label(year, month)) + 'の月間カレンダー（スマホ表示）">'
+            f'<div class="mgrid">{dow}{"".join(cells)}</div>'
+            f'<div class="dpanels" aria-live="polite"><h3 class="dp-title">選んだ日の詳細</h3>{"".join(panels)}</div></div>\n{MOBILE_JS}')
 
 
 def render_month_nav(year: int, month: int, valid_months: list) -> str:

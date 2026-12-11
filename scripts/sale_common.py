@@ -246,8 +246,15 @@ def _validate_schedule(s) -> list[str]:
             return [f"nth_weekday の weekday は {'/'.join(WEEKDAYS)} のどれか"]
         if not (isinstance(nth, list) and nth and all(isinstance(x, int) and not isinstance(x, bool) and x in (1, 2, 3, 4, 5, -1) for x in nth)):
             return ["nth_weekday の nth は 1〜5 または -1(最終)のリスト"]
+    elif t == "dates":
+        dates = s.get("dates")
+        if not isinstance(dates, list):
+            return ["dates の dates は YYYY-MM-DD の文字列のリスト(空でもよい)"]
+        for x in dates:
+            if not (isinstance(x, str) and _DATE_RE.match(x) and _valid_date(x)):
+                return [f"dates に不正な日付があります(YYYY-MM-DD で、実在する日): {x!r}"]
     else:
-        return [f"schedule.type は monthly_days / weekly / nth_weekday のどれか: {t!r}"]
+        return [f"schedule.type は monthly_days / weekly / nth_weekday / dates のどれか: {t!r}"]
     return []
 
 
@@ -318,6 +325,9 @@ def expand_rule(rule: dict, year: int, month: int) -> list[datetime.date]:
         return []
     last = _days_in_month(year, month)
     t = s["type"]
+    if t == "dates":  # 発表された日付を手動で登録する型。その月の分だけ、重複は1つにする
+        return sorted({datetime.date.fromisoformat(x) for x in s["dates"]
+                       if x.startswith(f"{year:04d}-{month:02d}-")})
     if t == "monthly_days":
         return [datetime.date(year, month, d) for d in sorted(set(s["days"])) if d <= last]
     wd = WEEKDAYS.index(s["weekday"])
@@ -371,6 +381,8 @@ def schedule_text(rule: dict) -> str:
     t = s["type"]
     if t == "monthly_days":
         return "毎月" + "・".join(f"{d}日" for d in sorted(set(s["days"])))
+    if t == "dates":
+        return "発表された日（個別に登録）"
     wd = WEEKDAY_JA[WEEKDAYS.index(s["weekday"])]
     if t == "weekly":
         return f"毎週{wd}曜日"

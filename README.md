@@ -65,12 +65,13 @@ python3 scripts/generate_site.py --today 2026-12-10     # その日の正午(JST
 ### 定例のお得な日（`data/recurring.json`）
 
 `rules[]` の各ルールは `id`・`platform`・`title`・`schedule`・`hours`・`benefit`・`benefit_as_of`・`entry_required`・`official_url`・`basis`・`verified_at`。
-`schedule` の型は3つ。
+`schedule` の型は4つ。
 
 ```
 {"type": "monthly_days", "days": [5, 15, 25]}                    毎月の日付（30日・31日が無い月は飛ばす）
 {"type": "weekly", "weekday": "sun"}                              毎週の曜日
 {"type": "nth_weekday", "weekday": "sun", "nth": [1, 3]}          毎月の第n曜日（-1 は最終）
+{"type": "dates", "dates": ["2026-12-06", "2026-12-20"]}          発表された日付を手動で登録（Yahoo!のプレミアムな日曜日など）
 ```
 
 `schedule` が `null` のルールはカレンダーに出さない（日程が確認できていないもの）。`basis` は根拠（資料のどこか。サイトには出さない）、
@@ -78,7 +79,7 @@ python3 scripts/generate_site.py --today 2026-12-10     # その日の正午(JST
 
 ## 表示（`docs/`）
 
-- `/` トップ: 今月の月間カレンダー（広い画面は週ごとのグリッド＋大型セールの期間の帯＋定例日の札、狭い画面（720px以下）は日ごとの縦リスト）、今日から7日間のお得な日、開催中（終了が近い順・「あと何日」）、近日開始、検索
+- `/` トップ: 今月の月間カレンダー（広い画面は週ごとのグリッド＋大型セールの期間の帯＋定例日の札。狭い画面（720px以下）も7列のマス目で、日付とプラットフォーム色の小さな印（`config.json` の `platforms[].mark` の1字。3種類を超えると「ほか n件」）を出し、マスを選ぶと下の詳細パネルがその日に切り替わる。初期表示は今日。JS無しでも初期の日は静的に出る）、今日から7日間のお得な日、開催中（終了が近い順・「あと何日」）、近日開始、検索
 - `/calendar/` と `/calendar/YYYY-MM/`: 月別カレンダー（今月の前2か月〜後6か月。`calendar_months_back` / `_forward`）。今月のページは canonical がトップ・sitemap に載せない
 - `/platforms/` と `/platforms/<slug>/`: プラットフォーム別（開催中・近日開始・毎月のお得な日・終了）
 - `/events/<id>/`: 個別ページ（事実表: 期間・いつまで・あと何日・還元条件の骨格・エントリー要否・公式リンク・出典）
