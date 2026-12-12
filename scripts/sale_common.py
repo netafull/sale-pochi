@@ -107,7 +107,8 @@ def validate_event(raw, stem: str) -> tuple[dict | None, list[str]]:
         errs.append(f"platform は {'/'.join(PLATFORM_SLUGS)} のどれか: {raw['platform']!r}")
     elif _ID_RE.match(str(raw["id"])) and not str(raw["id"]).startswith(raw["platform"] + "-"):
         errs.append(f"id は「{raw['platform']}-」で始めてください(例 {raw['platform']}-supersale-202612): {raw['id']!r}")
-    if raw["kind"] not in KINDS:
+    # kind は文字列であることを先に確かめる(配列・オブジェクトは dict への in で TypeError になるため)
+    if not isinstance(raw["kind"], str) or raw["kind"] not in KINDS:
         errs.append(f"kind は {'/'.join(KINDS)} のどれか: {raw['kind']!r}")
     start = end_x = None
     try:
@@ -166,7 +167,10 @@ def load_events(events_dir: Path) -> tuple[list[dict], list[str]]:
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
             warnings.append(f"{f.name}: 読み込めないため除外しました ({e})")
             continue
-        ev, errs = validate_event(raw, f.stem)
+        try:
+            ev, errs = validate_event(raw, f.stem)
+        except Exception as e:  # 想定外の型の値などで検証が落ちても、そのファイルだけ除外して続ける
+            ev, errs = None, [f"検証中に想定外のエラー ({type(e).__name__}: {e})"]
         if errs:
             warnings.append(f"{f.name}: 除外しました。" + " / ".join(errs))
         else:
@@ -306,7 +310,10 @@ def load_recurring(path: Path) -> tuple[list[dict], list[str]]:
         return [], [f"{p.name}: rules のリストがありません"]
     rules, warnings, seen = [], [], set()
     for i, r in enumerate(items):
-        rule, errs = validate_rule(r)
+        try:
+            rule, errs = validate_rule(r)
+        except Exception as e:  # 想定外の型の値などで検証が落ちても、そのルールだけ除外して続ける
+            rule, errs = None, [f"検証中に想定外のエラー ({type(e).__name__}: {e})"]
         label = f"{p.name} rules[{i}]" + (f"({r.get('id')})" if isinstance(r, dict) and r.get("id") else "")
         if rule is not None and rule["id"] in seen:
             rule, errs = None, [f"id {r['id']!r} が重複しています"]
