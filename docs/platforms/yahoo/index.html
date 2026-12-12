@@ -224,11 +224,11 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <p class='empty'>現在、開催中として記録している大型セールはありません。</p>
 <h2>近日開始 (1件)</h2>
 <div class="grid">
-<a data-google-vignette="false" class="item" href="/events/yahoo-ppf-202612/" data-platform="yahoo" data-state="upcoming">
-  <div class="badge">Yahoo!</div><span class="st st-up">近日開始</span><span class="cat">大型セール</span>
+<a data-google-vignette="false" class="item" href="/events/yahoo-ppf-202612/" data-platform="yahoo" data-state="upcoming" data-sale-start="2026-12-18T00:00:00+09:00" data-sale-end="2026-12-21T02:00:00+09:00">
+  <div class="badge">Yahoo!</div><span class="st st-up" data-sale-state>近日開始</span><span class="cat">大型セール</span>
   <div class="t">超PayPay祭</div>
   <div class="benefit">合計購入金額5,000円以上で+4%、20,000円以上で+7%（期間限定PayPayポイント）。毎日の特典と合わせ最大21%（特典ごとに付与上限あり）</div>
-  <div class="meta">12月18日 0:00〜12月21日 1:59・<span class="left">6日後に開始</span></div>
+  <div class="meta">12月18日 0:00〜12月21日 1:59<span data-sale-count-wrap>・<span class="left" data-sale-count>5日後に開始</span></span></div>
 </a>
 </div>
 <h2>毎月のお得な日</h2>
@@ -280,5 +280,52 @@ function syncAds() {
 syncAds();
 </script>
 
+<script>
+(function () {
+  var JST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+  var LABEL = {"active": "開催中", "upcoming": "近日開始", "ended": "終了"};
+  function dayNo(ms) { return Math.floor((ms + JST_MS) / DAY_MS); }  // JSTの暦日の通し番号
+  // startMs: 開始(この瞬間から開催中) / endXMs: 終了の直後の瞬間(この瞬間から終了。未定は null)
+  function calc(startMs, endXMs, nowMs) {
+    var state = nowMs < startMs ? 'upcoming' : ((endXMs !== null && nowMs >= endXMs) ? 'ended' : 'active');
+    var today = dayNo(nowMs), count = '', n;
+    if (state === 'active' && endXMs !== null) {
+      n = dayNo(endXMs - 1000) - today;  // 最後に開催している日(終了の1秒前のJST日付)
+      if (n >= 0) count = n === 0 ? '本日まで' : 'あと' + n + '日';
+    } else if (state === 'upcoming') {
+      n = dayNo(startMs) - today;
+      if (n >= 0) count = n === 0 ? '本日開始' : (n === 1 ? '明日開始' : n + '日後に開始');
+    }
+    return { state: state, count: count };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { calc: calc, LABEL: LABEL };
+  if (typeof document === 'undefined') return;
+  var nowMs = Date.now();
+  document.querySelectorAll('[data-sale-start]').forEach(function (el) {
+    var start = Date.parse(el.getAttribute('data-sale-start'));
+    var endAttr = el.getAttribute('data-sale-end');
+    var end = endAttr ? Date.parse(endAttr) : null;
+    if (isNaN(start) || (end !== null && isNaN(end))) return;
+    var r = calc(start, end, nowMs);
+    el.setAttribute('data-state', r.state);
+    el.querySelectorAll('[data-sale-state]').forEach(function (s) {
+      s.textContent = LABEL[r.state];
+      if (s.classList.contains('st')) {
+        s.classList.remove('st-on', 'st-up');
+        if (r.state === 'active') s.classList.add('st-on');
+        if (r.state === 'upcoming') s.classList.add('st-up');
+      }
+    });
+    var wrap = el.querySelector('[data-sale-count-wrap]');
+    var cnt = el.querySelector('[data-sale-count]');
+    if (wrap && cnt) {
+      cnt.textContent = r.count;
+      wrap.hidden = !r.count;
+    }
+    var head = el.querySelector('[data-sale-count-label]');
+    if (head) head.textContent = r.state === 'active' ? 'あと何日' : '開始まで';
+  });
+})();
+</script>
 </body>
 </html>

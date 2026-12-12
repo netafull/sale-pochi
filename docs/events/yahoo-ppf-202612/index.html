@@ -217,11 +217,11 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 </div>
 <main>
 <nav class="crumbs"><a data-google-vignette="false" href="/">トップ</a> &gt; <a data-google-vignette="false" href="/platforms/yahoo/">Yahoo!ショッピング</a></nav>
-<div class="detail">
+<div class="detail" data-sale-start="2026-12-18T00:00:00+09:00" data-sale-end="2026-12-21T02:00:00+09:00">
 <div class="chain-badge" data-platform="yahoo">Yahoo!ショッピング</div>
 <h1>超PayPay祭</h1>
-<div class='tags'><span>大型セール</span><span>近日開始</span></div>
-<table class='facts'><tr><th>プラットフォーム</th><td>Yahoo!ショッピング</td></tr><tr><th>種別</th><td>大型セール</td></tr><tr><th>状態</th><td>近日開始</td></tr><tr><th>期間</th><td>2026年12月18日（金）0:00〜2026年12月21日（月）1:59</td></tr><tr><th>いつまで</th><td>2026年12月21日（月）1:59まで</td></tr><tr><th>開始まで</th><td>6日後に開始</td></tr><tr><th>還元条件の骨格</th><td>合計購入金額5,000円以上で+4%、20,000円以上で+7%（期間限定PayPayポイント）。毎日の特典と合わせ最大21%（特典ごとに付与上限あり）</td></tr><tr><th>エントリー</th><td>公式ページでご確認ください</td></tr><tr><th>公式ページ</th><td><a data-google-vignette="false" href="https://shopping.yahoo.co.jp/promotion/sale/ppf/" target="_blank" rel="noopener">公式ページで詳細・条件を見る</a></td></tr><tr><th>確認した出典</th><td><a data-google-vignette="false" href="https://www.lycorp.co.jp/ja/news/release/021038/" target="_blank" rel="noopener">出典（公式発表）</a></td></tr><tr><th>記録を始めた日</th><td>2026年12月11日</td></tr></table>
+<div class='tags'><span>大型セール</span><span data-sale-state>近日開始</span></div>
+<table class='facts'><tr><th>プラットフォーム</th><td>Yahoo!ショッピング</td></tr><tr><th>種別</th><td>大型セール</td></tr><tr><th>状態</th><td data-sale-state>近日開始</td></tr><tr><th>期間</th><td>2026年12月18日（金）0:00〜2026年12月21日（月）1:59</td></tr><tr><th>いつまで</th><td>2026年12月21日（月）1:59まで</td></tr><tr data-sale-count-wrap><th data-sale-count-label>開始まで</th><td data-sale-count>5日後に開始</td></tr><tr><th>還元条件の骨格</th><td>合計購入金額5,000円以上で+4%、20,000円以上で+7%（期間限定PayPayポイント）。毎日の特典と合わせ最大21%（特典ごとに付与上限あり）</td></tr><tr><th>エントリー</th><td>公式ページでご確認ください</td></tr><tr><th>公式ページ</th><td><a data-google-vignette="false" href="https://shopping.yahoo.co.jp/promotion/sale/ppf/" target="_blank" rel="noopener">公式ページで詳細・条件を見る</a></td></tr><tr><th>確認した出典</th><td><a data-google-vignette="false" href="https://www.lycorp.co.jp/ja/news/release/021038/" target="_blank" rel="noopener">出典（公式発表）</a></td></tr><tr><th>記録を始めた日</th><td>2026年12月11日</td></tr></table>
 <p class="note">還元の条件・対象商品・エントリー方法などの詳細は、公式ページでご確認ください。</p>
 <div class="ad-slot">
 <ins class="adsbygoogle"
@@ -280,5 +280,52 @@ function syncAds() {
 syncAds();
 </script>
 
+<script>
+(function () {
+  var JST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+  var LABEL = {"active": "開催中", "upcoming": "近日開始", "ended": "終了"};
+  function dayNo(ms) { return Math.floor((ms + JST_MS) / DAY_MS); }  // JSTの暦日の通し番号
+  // startMs: 開始(この瞬間から開催中) / endXMs: 終了の直後の瞬間(この瞬間から終了。未定は null)
+  function calc(startMs, endXMs, nowMs) {
+    var state = nowMs < startMs ? 'upcoming' : ((endXMs !== null && nowMs >= endXMs) ? 'ended' : 'active');
+    var today = dayNo(nowMs), count = '', n;
+    if (state === 'active' && endXMs !== null) {
+      n = dayNo(endXMs - 1000) - today;  // 最後に開催している日(終了の1秒前のJST日付)
+      if (n >= 0) count = n === 0 ? '本日まで' : 'あと' + n + '日';
+    } else if (state === 'upcoming') {
+      n = dayNo(startMs) - today;
+      if (n >= 0) count = n === 0 ? '本日開始' : (n === 1 ? '明日開始' : n + '日後に開始');
+    }
+    return { state: state, count: count };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { calc: calc, LABEL: LABEL };
+  if (typeof document === 'undefined') return;
+  var nowMs = Date.now();
+  document.querySelectorAll('[data-sale-start]').forEach(function (el) {
+    var start = Date.parse(el.getAttribute('data-sale-start'));
+    var endAttr = el.getAttribute('data-sale-end');
+    var end = endAttr ? Date.parse(endAttr) : null;
+    if (isNaN(start) || (end !== null && isNaN(end))) return;
+    var r = calc(start, end, nowMs);
+    el.setAttribute('data-state', r.state);
+    el.querySelectorAll('[data-sale-state]').forEach(function (s) {
+      s.textContent = LABEL[r.state];
+      if (s.classList.contains('st')) {
+        s.classList.remove('st-on', 'st-up');
+        if (r.state === 'active') s.classList.add('st-on');
+        if (r.state === 'upcoming') s.classList.add('st-up');
+      }
+    });
+    var wrap = el.querySelector('[data-sale-count-wrap]');
+    var cnt = el.querySelector('[data-sale-count]');
+    if (wrap && cnt) {
+      cnt.textContent = r.count;
+      wrap.hidden = !r.count;
+    }
+    var head = el.querySelector('[data-sale-count-label]');
+    if (head) head.textContent = r.state === 'active' ? 'あと何日' : '開始まで';
+  });
+})();
+</script>
 </body>
 </html>

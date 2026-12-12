@@ -226,11 +226,11 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <ul class='yearlist'><li><a data-google-vignette="false" href="/daily/#rakuten-5-0">5と0のつく日</a><span class="m">毎月5日・10日・15日・20日・25日・30日・楽天カード利用で4倍（上限は月間合計1,000ポイント）。楽天カード決済が必要</span></li><li><a data-google-vignette="false" href="/daily/#rakuten-wonderful-day">ワンダフルデー</a><span class="m">毎月1日・全ショップ3倍（上限1,000ポイント）。エントリー後の買い物合計3,000円（税込）以上</span></li><li><a data-google-vignette="false" href="/daily/#rakuten-goaiko-kanshaday">ご愛顧感謝デー</a><span class="m">毎月18日・会員ランク別にダイヤモンド4倍／プラチナ3倍／ゴールド2倍（上限1,000ポイント）。対象はゴールド以上の会員</span></li><li><a data-google-vignette="false" href="/daily/#rakuten-ikuji-no-hi">育児の日</a><span class="m">毎月18日・19日・20日・ベビー・キッズ用品の対象アイテムで5倍（初めて・1年ぶりの購入は10倍、楽天ママ割メンバーはさらに＋2倍。上限は5倍分500・10倍分1,125・ママ割分100ポイント）</span></li></ul>
 <h2>終了したセール (1件)</h2>
 <div class="grid">
-<a data-google-vignette="false" class="item" href="/events/rakuten-supersale-202612/" data-platform="rakuten" data-state="ended">
-  <div class="badge">楽天</div><span class="st">終了</span><span class="cat">大型セール</span>
+<a data-google-vignette="false" class="item" href="/events/rakuten-supersale-202612/" data-platform="rakuten" data-state="ended" data-sale-start="2026-12-04T20:00:00+09:00" data-sale-end="2026-12-11T02:00:00+09:00">
+  <div class="badge">楽天</div><span class="st" data-sale-state>終了</span><span class="cat">大型セール</span>
   <div class="t">楽天スーパーSALE</div>
   <div class="benefit">ショップ買いまわりで最大10倍（1ショップ税込1,000円以上）、獲得上限7,000ポイント（期間限定）。ラクマ特典+1倍・上限1,500ポイント</div>
-  <div class="meta">12月4日 20:00〜12月11日 1:59</div>
+  <div class="meta">12月4日 20:00〜12月11日 1:59<span data-sale-count-wrap hidden>・<span class="left" data-sale-count></span></span></div>
 </a>
 </div>
 </main>
@@ -280,5 +280,52 @@ function syncAds() {
 syncAds();
 </script>
 
+<script>
+(function () {
+  var JST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+  var LABEL = {"active": "開催中", "upcoming": "近日開始", "ended": "終了"};
+  function dayNo(ms) { return Math.floor((ms + JST_MS) / DAY_MS); }  // JSTの暦日の通し番号
+  // startMs: 開始(この瞬間から開催中) / endXMs: 終了の直後の瞬間(この瞬間から終了。未定は null)
+  function calc(startMs, endXMs, nowMs) {
+    var state = nowMs < startMs ? 'upcoming' : ((endXMs !== null && nowMs >= endXMs) ? 'ended' : 'active');
+    var today = dayNo(nowMs), count = '', n;
+    if (state === 'active' && endXMs !== null) {
+      n = dayNo(endXMs - 1000) - today;  // 最後に開催している日(終了の1秒前のJST日付)
+      if (n >= 0) count = n === 0 ? '本日まで' : 'あと' + n + '日';
+    } else if (state === 'upcoming') {
+      n = dayNo(startMs) - today;
+      if (n >= 0) count = n === 0 ? '本日開始' : (n === 1 ? '明日開始' : n + '日後に開始');
+    }
+    return { state: state, count: count };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { calc: calc, LABEL: LABEL };
+  if (typeof document === 'undefined') return;
+  var nowMs = Date.now();
+  document.querySelectorAll('[data-sale-start]').forEach(function (el) {
+    var start = Date.parse(el.getAttribute('data-sale-start'));
+    var endAttr = el.getAttribute('data-sale-end');
+    var end = endAttr ? Date.parse(endAttr) : null;
+    if (isNaN(start) || (end !== null && isNaN(end))) return;
+    var r = calc(start, end, nowMs);
+    el.setAttribute('data-state', r.state);
+    el.querySelectorAll('[data-sale-state]').forEach(function (s) {
+      s.textContent = LABEL[r.state];
+      if (s.classList.contains('st')) {
+        s.classList.remove('st-on', 'st-up');
+        if (r.state === 'active') s.classList.add('st-on');
+        if (r.state === 'upcoming') s.classList.add('st-up');
+      }
+    });
+    var wrap = el.querySelector('[data-sale-count-wrap]');
+    var cnt = el.querySelector('[data-sale-count]');
+    if (wrap && cnt) {
+      cnt.textContent = r.count;
+      wrap.hidden = !r.count;
+    }
+    var head = el.querySelector('[data-sale-count-label]');
+    if (head) head.textContent = r.state === 'active' ? 'あと何日' : '開始まで';
+  });
+})();
+</script>
 </body>
 </html>
