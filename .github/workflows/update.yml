@@ -40,6 +40,14 @@ jobs:
       - name: サイトを生成
         run: python3 scripts/generate_site.py
 
+      # 検証で除外されたデータ(壊れたイベント・ルール)があれば知らせる。失敗にはしない(生成は続く)。
+      # 除外が直るまで毎朝同じ通知が届く。NTFY_PAUSED で止められる(下の失敗通知と同じスイッチ)
+      - name: 除外データを通知
+        if: vars.NTFY_PAUSED != 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 scripts/notify.py --warnings
+
       - name: コミットしてプッシュ
         run: |
           set -euo pipefail

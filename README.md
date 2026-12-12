@@ -92,7 +92,9 @@ python3 scripts/generate_site.py --today 2026-12-10     # その日の正午(JST
 ## 運用
 
 - `.github/workflows/update.yml` は `workflow_dispatch` のみ（scheduleもpushトリガーも無い）。**Cloud Scheduler から起動**する（ジョブ名の想定 `sale-pochi-update`、毎朝1回。時刻は運営者が決める）。
-  手順は 検証 → 生成 → コミット・push（衝突対策・コンフリクトマーカー検査つき）→ 失敗通知（NTFY）。`NTFY_TOPIC` は GitHub Secrets。新着通知は無い。
+  手順は 検証 → 生成 → 除外データの通知 → コミット・push（衝突対策・コンフリクトマーカー検査つき）→ 失敗通知（NTFY）。`NTFY_TOPIC` は GitHub Secrets。新着通知は無い。
+  検証で除外されたデータ（壊れたイベント・ルール）があると、生成は続けたうえで NTFY に除外件数とファイル名だけ通知する（直るまで毎朝届く。`NTFY_PAUSED` で止まる）。
+- `.github/workflows/test.yml` は PR と main への push で、ネットワークを使わない `python3 -m unittest discover -s tests` と `python3 scripts/validate.py --strict` を回す（secrets 不使用）。マージ前に、検証の警告（＝本番では黙って除外されるデータ）に気づける。
 - イベントの追加は、ブランチ → PR → 所有者の確認後にマージ（`ADDING_AN_EVENT.md`）。`docs/` はマージ後の毎朝の再生成（または手元の生成）で更新される。
 - 定例ルール・設定（`data/recurring.json`・`config.json`）の変更は所有者の確認後。
 
