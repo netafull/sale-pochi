@@ -92,7 +92,9 @@ python3 scripts/generate_site.py --today 2026-12-10     # その日の正午(JST
 ## 運用
 
 - `.github/workflows/update.yml` は `workflow_dispatch` のみ（scheduleもpushトリガーも無い）。**Cloud Scheduler から起動**する（ジョブ名の想定 `sale-pochi-update`、毎朝1回。時刻は運営者が決める）。
-  手順は 検証 → 生成 → コミット・push（衝突対策・コンフリクトマーカー検査つき）→ 失敗通知（NTFY）。`NTFY_TOPIC` は GitHub Secrets。新着通知は無い。
+  手順は 検証 → 生成 → 除外データの通知 → コミット・push（衝突対策・コンフリクトマーカー検査つき）→ 失敗通知（NTFY）。`NTFY_TOPIC` は GitHub Secrets。新着通知は無い。
+  検証で除外されたデータ（壊れたイベント・ルール）があると、生成は続けたうえで NTFY に除外件数とファイル名だけ通知する（直るまで毎朝届く。`NTFY_PAUSED` で止まる）。
+- `.github/workflows/test.yml` は PR と main への push で、ネットワークを使わない `python3 -m unittest discover -s tests` と `python3 scripts/validate.py --strict` を回す（secrets 不使用）。マージ前に、検証の警告（＝本番では黙って除外されるデータ）に気づける。
 - イベントの追加は、ブランチ → PR → 所有者の確認後にマージ（`ADDING_AN_EVENT.md`）。`docs/` はマージ後の毎朝の再生成（または手元の生成）で更新される。
 - 定例ルール・設定（`data/recurring.json`・`config.json`）の変更は所有者の確認後。
 
@@ -112,5 +114,6 @@ GitHub Pages: Source は **main ブランチの `/docs`**。カスタムドメ�
 
 - 大型イベントの初期データは空。公式発表を確認して足すまで、カレンダーには定例のお得な日だけが出る。
 - 定例ルールの値（還元率・上限）は2026年12月時点の資料に基づく（一部は第三者まとめ）。変更に自動では追従しない。
+- 生成は1日1回（朝）なので、一覧の区分け（開催中／近日開始の節）・カレンダーの帯・今日の位置は生成時点のまま。状態ラベルと「あと何日／開始まで」だけ、閲覧時にブラウザのJSが現在時刻（JST）で補正する（HTMLの `data-sale-start` / `data-sale-end` を読む。判定規則は `sale_common.status_of` と同じ。JSが動かなければ生成時点の静的表示のまま）。
 - 終了日未定のイベントは、カレンダーの帯が「開始日〜今日」になる（未来には伸ばさない）。
 - 年間の見通しは、登録済みのものだけ。Amazonの年間スケジュール等の予測は載せない（公式発表の確認が前提）。

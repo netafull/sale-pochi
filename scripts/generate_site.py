@@ -390,6 +390,7 @@ def page_shell(title: str, description: str, body: str, canonical: str, extra_he
     )
     header_ad_html = render_ad_slot() if header_ad else ""
     ad_js = AD_JS if adsense_id and CONFIG.get("adsense_ad_slot") else ""
+    live_js = LIVE_JS if "data-sale-start=" in body else ""
 
     # アイコンは未作成でよい(画像が置かれていなければ何も出さない。ファイル名は config の assets)
     logo = has_asset("logo")
@@ -460,6 +461,7 @@ def page_shell(title: str, description: str, body: str, canonical: str, extra_he
 {SERIES_INDEX_HTML}
 </footer>
 {ad_js}
+{live_js}
 </body>
 </html>
 """
@@ -506,6 +508,72 @@ def top_crumbs(label: str, path: str) -> list:
 
 
 # ---------------------------------------------------------------------------
+# 閲覧時の状態補正(生成は1日1回なので、状態ラベルと「あと何日」だけブラウザで計算し直す)
+# ---------------------------------------------------------------------------
+
+# 判定規則は sale_common.status_of / left_label / starts_label と同じ(開始時刻ちょうどで開催中、
+# 終了の直後の瞬間(排他的)ちょうどで終了)。HTML の data-sale-start / data-sale-end に、Python 側で
+# 計算済みの開始時刻と終了の直後の瞬間(1:59規則反映済み。終了日未定は空)を入れ、JS は読むだけ。
+# 境界値の表は tests/fixtures/state_cases.json で Python と JS が共有する。JS が動かなければ静的表示のまま。
+# 一覧の区分け(開催中/近日開始の節)・カレンダーの帯は生成時点のまま(ここでは組み替えない)。
+LIVE_JS_BODY = """
+(function () {
+  var JST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+  var LABEL = __LABELS__;
+  function dayNo(ms) { return Math.floor((ms + JST_MS) / DAY_MS); }  // JSTの暦日の通し番号
+  // startMs: 開始(この瞬間から開催中) / endXMs: 終了の直後の瞬間(この瞬間から終了。未定は null)
+  function calc(startMs, endXMs, nowMs) {
+    var state = nowMs < startMs ? 'upcoming' : ((endXMs !== null && nowMs >= endXMs) ? 'ended' : 'active');
+    var today = dayNo(nowMs), count = '', n;
+    if (state === 'active' && endXMs !== null) {
+      n = dayNo(endXMs - 1000) - today;  // 最後に開催している日(終了の1秒前のJST日付)
+      if (n >= 0) count = n === 0 ? '本日まで' : 'あと' + n + '日';
+    } else if (state === 'upcoming') {
+      n = dayNo(startMs) - today;
+      if (n >= 0) count = n === 0 ? '本日開始' : (n === 1 ? '明日開始' : n + '日後に開始');
+    }
+    return { state: state, count: count };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { calc: calc, LABEL: LABEL };
+  if (typeof document === 'undefined') return;
+  var nowMs = Date.now();
+  document.querySelectorAll('[data-sale-start]').forEach(function (el) {
+    var start = Date.parse(el.getAttribute('data-sale-start'));
+    var endAttr = el.getAttribute('data-sale-end');
+    var end = endAttr ? Date.parse(endAttr) : null;
+    if (isNaN(start) || (end !== null && isNaN(end))) return;
+    var r = calc(start, end, nowMs);
+    el.setAttribute('data-state', r.state);
+    el.querySelectorAll('[data-sale-state]').forEach(function (s) {
+      s.textContent = LABEL[r.state];
+      if (s.classList.contains('st')) {
+        s.classList.remove('st-on', 'st-up');
+        if (r.state === 'active') s.classList.add('st-on');
+        if (r.state === 'upcoming') s.classList.add('st-up');
+      }
+    });
+    var wrap = el.querySelector('[data-sale-count-wrap]');
+    var cnt = el.querySelector('[data-sale-count]');
+    if (wrap && cnt) {
+      cnt.textContent = r.count;
+      wrap.hidden = !r.count;
+    }
+    var head = el.querySelector('[data-sale-count-label]');
+    if (head) head.textContent = r.state === 'active' ? 'あと何日' : '開始まで';
+  });
+})();
+""".replace("__LABELS__", json.dumps(sc.STATE_LABEL, ensure_ascii=False))
+
+LIVE_JS = "<script>" + LIVE_JS_BODY + "</script>"
+
+
+def live_attrs(ev: dict) -> str:
+    """閲覧時の補正用に、開始時刻と終了の直後の瞬間(JST ISO 8601。終了日未定は空)を data 属性にする。"""
+    end_x = ev["_end_x"].isoformat() if ev["_end_x"] is not None else ""
+    return f' data-sale-start="{esc(ev["_start"].isoformat())}" data-sale-end="{esc(end_x)}"'
+
+
+# ---------------------------------------------------------------------------
 # カード・一覧
 # ---------------------------------------------------------------------------
 
@@ -513,10 +581,13 @@ def render_card(ev: dict, now: datetime.datetime, today: datetime.date) -> str:
     st = sc.status_of(ev, now)
     st_cls = {"active": "st st-on", "upcoming": "st st-up", "ended": "st"}[st]
     cnt = count_label(ev, st, today)
-    meta = esc(period_short(ev, today)) + (f"・<span class=\"left\">{esc(cnt)}</span>" if cnt else "")
+    # 日数表示は閲覧時にJSが書き換える(空でも枠は出し、hidden にしておく)
+    count_html = (f'<span data-sale-count-wrap{"" if cnt else " hidden"}>・'
+                  f'<span class="left" data-sale-count>{esc(cnt)}</span></span>')
+    meta = esc(period_short(ev, today)) + count_html
     benefit = f'<div class="benefit">{esc(ev["benefit"])}</div>' if ev["benefit"] else '<div class="benefit"></div>'
-    return f"""<a class="item" href="/{esc(event_url(ev))}" data-platform="{esc(ev['platform'])}" data-state="{st}">
-  <div class="badge">{esc(pf(ev['platform'])['short'])}</div><span class="{st_cls}">{esc(sc.STATE_LABEL[st])}</span><span class="cat">{esc(sc.KINDS[ev['kind']])}</span>
+    return f"""<a class="item" href="/{esc(event_url(ev))}" data-platform="{esc(ev['platform'])}" data-state="{st}"{live_attrs(ev)}>
+  <div class="badge">{esc(pf(ev['platform'])['short'])}</div><span class="{st_cls}" data-sale-state>{esc(sc.STATE_LABEL[st])}</span><span class="cat">{esc(sc.KINDS[ev['kind']])}</span>
   <div class="t">{esc(ev['title'])}</div>
   {benefit}
   <div class="meta">{meta}</div>
@@ -1015,15 +1086,19 @@ def event_seo_description(ev: dict, now: datetime.datetime) -> str:
 def render_facts(ev: dict, now: datetime.datetime) -> str:
     today = now.date()
     st = sc.status_of(ev, now)
-    rows = [("プラットフォーム", pf_name(ev["platform"])), ("種別", sc.KINDS[ev["kind"]]), ("状態", sc.STATE_LABEL[st]),
-            ("期間", period_full(ev)), ("いつまで", until_text(ev))]
+    def row(k, v):
+        return f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>"
     cnt = count_label(ev, st, today)
-    if cnt:
-        rows.append(("あと何日" if st == "active" else "開始まで", cnt))
+    # 状態と日数は閲覧時にJSが書き換える(日数の行は空でも出し、hidden にしておく)
+    state_row = f"<tr><th>状態</th><td data-sale-state>{esc(sc.STATE_LABEL[st])}</td></tr>"
+    count_row = (f'<tr data-sale-count-wrap{"" if cnt else " hidden"}>'
+                 f'<th data-sale-count-label>{esc("あと何日" if st == "active" else "開始まで")}</th>'
+                 f'<td data-sale-count>{esc(cnt)}</td></tr>')
+    trs = (row("プラットフォーム", pf_name(ev["platform"])) + row("種別", sc.KINDS[ev["kind"]]) + state_row
+           + row("期間", period_full(ev)) + row("いつまで", until_text(ev)) + count_row)
     if ev["benefit"]:
-        rows.append(("還元条件の骨格", ev["benefit"]))
-    rows.append(("エントリー", entry_text(ev["entry_required"])))
-    trs = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rows)
+        trs += row("還元条件の骨格", ev["benefit"])
+    trs += row("エントリー", entry_text(ev["entry_required"]))
     trs += f"<tr><th>公式ページ</th><td>{link_html('公式ページで詳細・条件を見る', ev['official_url'])}</td></tr>"
     if ev["source_url"] != ev["official_url"]:
         trs += f"<tr><th>確認した出典</th><td>{link_html('出典（公式発表）', ev['source_url'])}</td></tr>"
@@ -1036,11 +1111,11 @@ def render_facts(ev: dict, now: datetime.datetime) -> str:
 def render_event_page(ev: dict, now: datetime.datetime) -> str:
     p = pf(ev["platform"])
     st = sc.status_of(ev, now)
-    tags = f"<div class='tags'><span>{esc(sc.KINDS[ev['kind']])}</span><span>{esc(sc.STATE_LABEL[st])}</span></div>"
+    tags = f"<div class='tags'><span>{esc(sc.KINDS[ev['kind']])}</span><span data-sale-state>{esc(sc.STATE_LABEL[st])}</span></div>"
     purl = f"{site_url()}platforms/{ev['platform']}/"
     canonical = site_url() + event_url(ev)
     body = f"""<nav class="crumbs"><a href="/">トップ</a> &gt; <a href="/platforms/{esc(ev['platform'])}/">{esc(p['name'])}</a></nav>
-<div class="detail">
+<div class="detail"{live_attrs(ev)}>
 <div class="chain-badge" data-platform="{esc(ev['platform'])}">{esc(p['name'])}</div>
 <h1>{esc(ev['title'])}</h1>
 {tags}

@@ -1,0 +1,30 @@
+name: test
+
+# ネットワークを使わない検証(単体テストとデータ検証)。PRとmainへのpushで回す。
+# secrets は使わない。サイトの更新(update.yml)とは別で、docs/ は触らない。
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # update.yml と同じく、実行環境が変わって動かなくなるのを避けるため Ubuntu 24.04 に固定
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: 単体テスト
+        run: python3 -m unittest discover -s tests
+
+      # 警告が1件でもあれば失敗(壊れたデータは本番の生成では黙って除外されるため、PRの段階で止める)
+      - name: データ検証(strict)
+        run: python3 scripts/validate.py --strict

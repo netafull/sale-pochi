@@ -111,6 +111,81 @@ def helpers_root():
     return helpers.ROOT
 
 
+class TestUnhashableTypes(unittest.TestCase):
+    """kind などに配列・オブジェクト・数値を書いても、落ちずに警告つきで除外する。"""
+
+    def test_bad_kind_types_are_excluded_not_crash(self):
+        for i, bad in enumerate([["large"], {"a": 1}, 5, True, None, [[1]]]):
+            out, errs = sc.validate_event({**_raw(), "kind": bad}, "rakuten-test")
+            self.assertIsNone(out, bad)
+            self.assertTrue(errs, bad)
+
+    def test_other_fields_with_odd_types_do_not_crash(self):
+        for k in ("id", "platform", "title", "start_at", "end_at", "official_url", "source_url", "first_seen",
+                  "last_seen", "entry_required", "benefit"):
+            for bad in (["x"], {"a": 1}, 7):
+                out, errs = sc.validate_event({**_raw(), k: bad}, "rakuten-test")
+                self.assertIsNone(out, (k, bad))
+
+    def test_load_events_keeps_going_with_bad_kind_files(self):
+        with TempData(["amazon-bf-test", "rakuten-supersale-test"]) as base:
+            for name, kind in (("rakuten-k1", ["large"]), ("rakuten-k2", {"a": 1}), ("rakuten-k3", 3)):
+                write_json(base / "data" / "events" / f"{name}.json", {**_raw(), "id": name, "kind": kind})
+            events, warnings = sc.load_events(base / "data" / "events")
+            self.assertEqual(sorted(e["id"] for e in events), ["amazon-bf-test", "rakuten-supersale-test"])
+            self.assertEqual(len(warnings), 3)
+            n_ev, n_rule, w = validate.validate_all(base / "data")
+            self.assertEqual((n_ev, len(w)), (2, 3))
+
+    def test_unexpected_exception_in_validator_is_converted_to_warning(self):
+        orig = sc.validate_event
+        def boom(raw, stem):
+            raise RuntimeError("想定外")
+        sc.validate_event = boom
+        try:
+            with TempData(["amazon-bf-test"]) as base:
+                events, warnings = sc.load_events(base / "data" / "events")
+        finally:
+            sc.validate_event = orig
+        self.assertEqual(events, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("amazon-bf-test.json", warnings[0])
+
+    def test_rules_with_odd_types_are_excluded_not_crash(self):
+        good = {"id": "ok-rule", "platform": "rakuten", "title": "OK", "schedule": {"type": "weekly", "weekday": "sun"}}
+        bad = [
+            {**good, "id": "r1", "platform": ["rakuten"]},
+            {**good, "id": "r2", "schedule": {"type": ["weekly"]}},
+            {**good, "id": "r3", "schedule": {"type": "weekly", "weekday": {"a": 1}}},
+            {**good, "id": "r4", "schedule": {"type": "nth_weekday", "weekday": "sun", "nth": [[1]]}},
+            {**good, "id": "r5", "schedule": {"type": "monthly_days", "days": [{"a": 1}]}},
+            {**good, "id": "r6", "entry_required": [True]},
+            {**good, "id": ["r7"]},
+            {**good, "id": "r8", "official_url": ["https://x"]},
+            {**good, "id": "r9", "benefit_as_of": ["2026-12"]},
+            {**good, "id": "r10", "schedule": {"type": "dates", "dates": [["2026-12-01"]]}},
+        ]
+        with TempData([], recurring=False) as base:
+            write_json(base / "data" / "recurring.json", {"rules": bad + [good]})
+            rules, warnings = sc.load_recurring(base / "data" / "recurring.json")
+        self.assertEqual([r["id"] for r in rules], ["ok-rule"])
+        self.assertEqual(len(warnings), len(bad))
+
+    def test_unexpected_exception_in_rule_validator_is_converted_to_warning(self):
+        orig = sc.validate_rule
+        def boom(raw):
+            raise RuntimeError("想定外")
+        sc.validate_rule = boom
+        try:
+            with TempData([], recurring=False) as base:
+                write_json(base / "data" / "recurring.json", {"rules": [{"id": "a"}, {"id": "b"}]})
+                rules, warnings = sc.load_recurring(base / "data" / "recurring.json")
+        finally:
+            sc.validate_rule = orig
+        self.assertEqual(rules, [])
+        self.assertEqual(len(warnings), 2)
+
+
 def _raw():
     return json.loads((FIXTURES / "events" / "rakuten-supersale-test.json").read_text(encoding="utf-8"))
 
