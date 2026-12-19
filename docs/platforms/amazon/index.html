@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amazonのセール日程・お得な日一覧｜セールカレンダーポチ</title>
-<meta name="description" content="Amazonの大型セールの開催期間と、毎月のお得な日を記録しています。現在、開催中・近日開始として記録している大型セールはありません。">
+<meta name="description" content="Amazonの大型セールの開催期間と、毎月のお得な日を記録しています。開催中の「クリスマスSale」は2026年12月23日（水）23:59まで。">
 <link rel="canonical" href="https://sale.netaful.jp/platforms/amazon/">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TJY800MYCH"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-TJY800MYCH');</script>
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Amazonのセール日程・お得な日一覧｜セールカレンダーポチ">
-<meta property="og:description" content="Amazonの大型セールの開催期間と、毎月のお得な日を記録しています。現在、開催中・近日開始として記録している大型セールはありません。">
+<meta property="og:description" content="Amazonの大型セールの開催期間と、毎月のお得な日を記録しています。開催中の「クリスマスSale」は2026年12月23日（水）23:59まで。">
 <meta property="og:url" content="https://sale.netaful.jp/platforms/amazon/">
 <meta property="og:site_name" content="セールカレンダーポチ">
 <meta property="og:locale" content="ja_JP">
@@ -118,7 +118,7 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .ad-slot:has(ins[data-ad-status="unfilled"]) { display: none; }
 .grid > .ad-slot { max-width: none; margin: 0; }
 /* 月間カレンダー: 広い画面は週ごとのグリッド+期間の帯、狭い画面は日ごとの縦リスト */
-.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; white-space: nowrap; }
 .cal-nav a, .cal-nav span.off { text-decoration: none; padding: 6px 12px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--card); }
 .cal-nav span.off { color: var(--muted); opacity: .5; }
@@ -175,9 +175,14 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .dp-sub { font-size: 12px; color: var(--muted); }
 .narrow-only { display: none; }
 @media (max-width: 720px) {
+  /* 月送り: 「2026年12月」が途中で折り返さないように詰める */
+  .cal-nav { gap: 4px; font-size: 12px; }
+  .cal-nav a, .cal-nav span.off { padding: 6px 7px; }
+  .cal-nav .cur { font-size: 14px; }
   .cal-grid, .wide-only { display: none; }
   .cal-m, .narrow-only { display: block; }
 }
+@media (max-width: 350px) { .cal-nav a, .cal-nav span.off { white-space: normal; } }  /* 320px幅は前後の月だけ折り返す */
 .dailytable { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; }
 .dailytable th, .dailytable td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
@@ -220,8 +225,15 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <nav class="crumbs" aria-label="パンくずリスト"><a data-google-vignette="false" href="/">トップ</a> &gt; <a data-google-vignette="false" href="/platforms/">プラットフォーム別</a> &gt; <span aria-current="page">Amazon</span></nav>
 
 <p class='linkrow'>Amazon公式サイト：<a data-google-vignette="false" href="https://www.amazon.co.jp/" target="_blank" rel="noopener">Amazonの公式サイト</a></p>
-<h2>Amazonの開催中のセール</h2>
-<p class='empty'>現在、開催中として記録している大型セールはありません。</p>
+<h2>Amazonの開催中のセール (1件)</h2>
+<div class="grid">
+<a data-google-vignette="false" class="item" href="/events/amazon-christmassale-202612/" data-platform="amazon" data-state="active" data-sale-start="2026-12-17T09:00:00+09:00" data-sale-end="2026-12-24T00:00:00+09:00">
+  <div class="badge">Amazon</div><span class="st st-on" data-sale-state>開催中</span><span class="cat">季節特集</span>
+  <div class="t">クリスマスSale</div>
+  <div class="benefit"></div>
+  <div class="meta">12月17日 9:00〜12月23日 23:59<span data-sale-count-wrap>・<span class="left" data-sale-count>あと3日</span></span></div>
+</a>
+</div>
 </main>
 <footer>
 掲載の期間・内容は記録した時点のものです。開催期間・還元条件・エントリーの要否は変更されることがあります。最新の状況は各社公式サイトでご確認ください。
@@ -269,6 +281,52 @@ function syncAds() {
 syncAds();
 </script>
 
-
+<script>
+(function () {
+  var JST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+  var LABEL = {"active": "開催中", "upcoming": "近日開始", "ended": "終了"};
+  function dayNo(ms) { return Math.floor((ms + JST_MS) / DAY_MS); }  // JSTの暦日の通し番号
+  // startMs: 開始(この瞬間から開催中) / endXMs: 終了の直後の瞬間(この瞬間から終了。未定は null)
+  function calc(startMs, endXMs, nowMs) {
+    var state = nowMs < startMs ? 'upcoming' : ((endXMs !== null && nowMs >= endXMs) ? 'ended' : 'active');
+    var today = dayNo(nowMs), count = '', n;
+    if (state === 'active' && endXMs !== null) {
+      n = dayNo(endXMs - 1000) - today;  // 最後に開催している日(終了の1秒前のJST日付)
+      if (n >= 0) count = n === 0 ? '本日まで' : 'あと' + n + '日';
+    } else if (state === 'upcoming') {
+      n = dayNo(startMs) - today;
+      if (n >= 0) count = n === 0 ? '本日開始' : (n === 1 ? '明日開始' : n + '日後に開始');
+    }
+    return { state: state, count: count };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { calc: calc, LABEL: LABEL };
+  if (typeof document === 'undefined') return;
+  var nowMs = Date.now();
+  document.querySelectorAll('[data-sale-start]').forEach(function (el) {
+    var start = Date.parse(el.getAttribute('data-sale-start'));
+    var endAttr = el.getAttribute('data-sale-end');
+    var end = endAttr ? Date.parse(endAttr) : null;
+    if (isNaN(start) || (end !== null && isNaN(end))) return;
+    var r = calc(start, end, nowMs);
+    el.setAttribute('data-state', r.state);
+    el.querySelectorAll('[data-sale-state]').forEach(function (s) {
+      s.textContent = LABEL[r.state];
+      if (s.classList.contains('st')) {
+        s.classList.remove('st-on', 'st-up');
+        if (r.state === 'active') s.classList.add('st-on');
+        if (r.state === 'upcoming') s.classList.add('st-up');
+      }
+    });
+    var wrap = el.querySelector('[data-sale-count-wrap]');
+    var cnt = el.querySelector('[data-sale-count]');
+    if (wrap && cnt) {
+      cnt.textContent = r.count;
+      wrap.hidden = !r.count;
+    }
+    var head = el.querySelector('[data-sale-count-label]');
+    if (head) head.textContent = r.state === 'active' ? 'あと何日' : '開始まで';
+  });
+})();
+</script>
 </body>
 </html>

@@ -118,7 +118,7 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .ad-slot:has(ins[data-ad-status="unfilled"]) { display: none; }
 .grid > .ad-slot { max-width: none; margin: 0; }
 /* 月間カレンダー: 広い画面は週ごとのグリッド+期間の帯、狭い画面は日ごとの縦リスト */
-.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; white-space: nowrap; }
 .cal-nav a, .cal-nav span.off { text-decoration: none; padding: 6px 12px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--card); }
 .cal-nav span.off { color: var(--muted); opacity: .5; }
@@ -175,9 +175,14 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .dp-sub { font-size: 12px; color: var(--muted); }
 .narrow-only { display: none; }
 @media (max-width: 720px) {
+  /* 月送り: 「2026年12月」が途中で折り返さないように詰める */
+  .cal-nav { gap: 4px; font-size: 12px; }
+  .cal-nav a, .cal-nav span.off { padding: 6px 7px; }
+  .cal-nav .cur { font-size: 14px; }
   .cal-grid, .wide-only { display: none; }
   .cal-m, .narrow-only { display: block; }
 }
+@media (max-width: 350px) { .cal-nav a, .cal-nav span.off { white-space: normal; } }  /* 320px幅は前後の月だけ折り返す */
 .dailytable { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; }
 .dailytable th, .dailytable td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
@@ -207,13 +212,20 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <div class="site-title"><a data-google-vignette="false" href="/"><img src="/assets/logo.png" alt="" width="44" height="44">セールカレンダーポチ</a></div>
 <p>Amazon・楽天市場・Yahoo!ショッピング・ヨドバシの大型セールと、5のつく日などのお得な日を、月間カレンダーで一覧できるサイト。いつからいつまでかを時刻まで記録しています。</p>
 </header>
-
+<div class="ad-slot">
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-2195959398357532"
+     data-ad-slot="1215675017"
+     data-ad-format="rectangle"
+     data-full-width-responsive="true"></ins>
+</div>
 <main>
 <h1 class="pt">プラットフォーム別のセール日程</h1><nav class="crumbs" aria-label="パンくずリスト"><a data-google-vignette="false" href="/">トップ</a> &gt; <span aria-current="page">プラットフォーム別</span></nav><div class="monthlist">
-<a data-google-vignette="false" href="/platforms/amazon/">Amazonのセール日程<span class="n">開催中0件</span></a>
+<a data-google-vignette="false" href="/platforms/amazon/">Amazonのセール日程<span class="n">開催中1件</span></a>
 <a data-google-vignette="false" href="/platforms/rakuten/">楽天市場のセール日程<span class="n">開催中0件</span></a>
 <a data-google-vignette="false" href="/platforms/yahoo/">Yahoo!ショッピングのセール日程<span class="n">開催中1件</span></a>
-<a data-google-vignette="false" href="/platforms/yodobashi/">ヨドバシのセール日程<span class="n">開催中0件</span></a></div>
+<a data-google-vignette="false" href="/platforms/yodobashi/">ヨドバシのセール日程<span class="n">開催中2件</span></a></div>
 </main>
 <footer>
 掲載の期間・内容は記録した時点のものです。開催期間・還元条件・エントリーの要否は変更されることがあります。最新の状況は各社公式サイトでご確認ください。

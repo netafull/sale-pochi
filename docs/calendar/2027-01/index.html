@@ -118,7 +118,7 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .ad-slot:has(ins[data-ad-status="unfilled"]) { display: none; }
 .grid > .ad-slot { max-width: none; margin: 0; }
 /* 月間カレンダー: 広い画面は週ごとのグリッド+期間の帯、狭い画面は日ごとの縦リスト */
-.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; white-space: nowrap; }
 .cal-nav a, .cal-nav span.off { text-decoration: none; padding: 6px 12px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--card); }
 .cal-nav span.off { color: var(--muted); opacity: .5; }
@@ -175,9 +175,14 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 .dp-sub { font-size: 12px; color: var(--muted); }
 .narrow-only { display: none; }
 @media (max-width: 720px) {
+  /* 月送り: 「2026年12月」が途中で折り返さないように詰める */
+  .cal-nav { gap: 4px; font-size: 12px; }
+  .cal-nav a, .cal-nav span.off { padding: 6px 7px; }
+  .cal-nav .cur { font-size: 14px; }
   .cal-grid, .wide-only { display: none; }
   .cal-m, .narrow-only { display: block; }
 }
+@media (max-width: 350px) { .cal-nav a, .cal-nav span.off { white-space: normal; } }  /* 320px幅は前後の月だけ折り返す */
 .dailytable { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; }
 .dailytable th, .dailytable td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
@@ -221,14 +226,14 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <div class="cal-nav"><a data-google-vignette="false" rel="prev" href="/calendar/2026-12/">← 2026年12月</a><span class="cur">2027年1月</span><a data-google-vignette="false" rel="next" href="/calendar/2027-02/">2027年2月 →</a></div>
 <div class="cal-grid" role="group" aria-label="2027年1月の月間カレンダー">
 <div class="cal-head"><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div></div>
-<div class="week" style="grid-template-rows:auto repeat(0,22px) auto">
-<div class="bgcell c1 out" style="grid-column:1;grid-row:1 / span 2"></div>
-<div class="bgcell c2 out" style="grid-column:2;grid-row:1 / span 2"></div>
-<div class="bgcell c3 out" style="grid-column:3;grid-row:1 / span 2"></div>
-<div class="bgcell c4 out" style="grid-column:4;grid-row:1 / span 2"></div>
-<div class="bgcell c5 out" style="grid-column:5;grid-row:1 / span 2"></div>
-<div class="bgcell c6" style="grid-column:6;grid-row:1 / span 2"></div>
-<div class="bgcell c7" style="grid-column:7;grid-row:1 / span 2"></div>
+<div class="week" style="grid-template-rows:auto repeat(1,22px) auto">
+<div class="bgcell c1 out" style="grid-column:1;grid-row:1 / span 3"></div>
+<div class="bgcell c2 out" style="grid-column:2;grid-row:1 / span 3"></div>
+<div class="bgcell c3 out" style="grid-column:3;grid-row:1 / span 3"></div>
+<div class="bgcell c4 out" style="grid-column:4;grid-row:1 / span 3"></div>
+<div class="bgcell c5 out" style="grid-column:5;grid-row:1 / span 3"></div>
+<div class="bgcell c6" style="grid-column:6;grid-row:1 / span 3"></div>
+<div class="bgcell c7" style="grid-column:7;grid-row:1 / span 3"></div>
 <div class="dnum out sun" style="grid-column:1;grid-row:1">27</div>
 <div class="dnum out" style="grid-column:2;grid-row:1">28</div>
 <div class="dnum out" style="grid-column:3;grid-row:1">29</div>
@@ -236,8 +241,9 @@ footer { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--muted); f
 <div class="dnum out" style="grid-column:5;grid-row:1">31</div>
 <div class="dnum" style="grid-column:6;grid-row:1">1</div>
 <div class="dnum sat" style="grid-column:7;grid-row:1">2</div>
-<div class="rbs" style="grid-column:4;grid-row:2"><a data-google-vignette="false" class="rb" data-platform="rakuten" href="/daily/#rakuten-5-0" title="楽天市場 5と0のつく日 楽天カード利用で4倍（上限は月間合計1,000ポイント）。楽天カード決済が必要">楽天 5と0のつく日</a></div>
-<div class="rbs" style="grid-column:6;grid-row:2"><a data-google-vignette="false" class="rb" data-platform="rakuten" href="/daily/#rakuten-wonderful-day" title="楽天市場 ワンダフルデー 全ショップ3倍（上限1,000ポイント）。エントリー後の買い物合計3,000円（税込）以上">楽天 ワンダフルデー</a><a data-google-vignette="false" class="rb" data-platform="yahoo" href="/daily/#yahoo-first-day" title="Yahoo!ショッピング ファーストデイ ＋3％（上限2,000円相当）。1注文3,000円以上。プレミアムな日曜日・爆買WEEKと重なる日は開催なし">Yahoo! ファーストデイ</a></div>
+<a data-google-vignette="false" class="bar cl" data-platform="yodobashi" href="/events/yodobashi-matomekai-202612/" title="食品・飲料まとめ買いボーナスポイント（ヨドバシ）12月1日 0:00〜12月31日 23:59" style="grid-column:1 / 6;grid-row:2">食品・飲料まとめ買いボーナスポイント</a>
+<div class="rbs" style="grid-column:4;grid-row:3"><a data-google-vignette="false" class="rb" data-platform="rakuten" href="/daily/#rakuten-5-0" title="楽天市場 5と0のつく日 楽天カード利用で4倍（上限は月間合計1,000ポイント）。楽天カード決済が必要">楽天 5と0のつく日</a></div>
+<div class="rbs" style="grid-column:6;grid-row:3"><a data-google-vignette="false" class="rb" data-platform="rakuten" href="/daily/#rakuten-wonderful-day" title="楽天市場 ワンダフルデー 全ショップ3倍（上限1,000ポイント）。エントリー後の買い物合計3,000円（税込）以上">楽天 ワンダフルデー</a><a data-google-vignette="false" class="rb" data-platform="yahoo" href="/daily/#yahoo-first-day" title="Yahoo!ショッピング ファーストデイ ＋3％（上限2,000円相当）。1注文3,000円以上。プレミアムな日曜日・爆買WEEKと重なる日は開催なし">Yahoo! ファーストデイ</a></div>
 </div>
 <div class="week" style="grid-template-rows:auto repeat(0,22px) auto">
 <div class="bgcell c1" style="grid-column:1;grid-row:1 / span 2"></div>
