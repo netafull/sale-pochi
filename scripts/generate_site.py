@@ -1010,7 +1010,7 @@ def render_platforms_top(events: list, now: datetime.datetime) -> str:
     crumbs = top_crumbs("プラットフォーム別", "platforms/")
     body = f'<h1 class="pt">プラットフォーム別のセール日程</h1>{breadcrumb_nav(crumbs)}<div class="monthlist">\n' + "\n".join(rows) + "</div>"
     return page_shell("プラットフォーム別のセール日程", f"{platform_list_text()}の大型セールとお得な日を、プラットフォーム別に記録しています。",
-                      body, site_url() + "platforms/", extra_head=breadcrumb_ld(crumbs))
+                      body, site_url() + "platforms/", extra_head=breadcrumb_ld(crumbs), header_ad=True)
 
 
 def render_daily(rules: list, today: datetime.date) -> str:
