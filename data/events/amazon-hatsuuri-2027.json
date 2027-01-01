@@ -1,0 +1,14 @@
+{
+ "benefit": "ポイントアップキャンペーン（エントリー制、合計10,000円（税込）以上で上限5,000ポイント）",
+ "end_at": "2027-01-07T23:59:00+09:00",
+ "entry_required": true,
+ "first_seen": "2027-01-01",
+ "id": "amazon-hatsuuri-2027",
+ "kind": "large",
+ "last_seen": "2027-01-01",
+ "official_url": "https://www.amazon.co.jp/events/pointupcampaign",
+ "platform": "amazon",
+ "source_url": "https://www.aboutamazon.jp/news/retail/amazon-2027-new-year-sale",
+ "start_at": "2027-01-03T09:00:00+09:00",
+ "title": "Amazon 初売り"
+}
