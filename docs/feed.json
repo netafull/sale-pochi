@@ -3,6 +3,18 @@
  "site": "sale",
  "site_name": "セールカレンダーポチ",
  "site_url": "https://sale.netaful.jp/",
- "generated": "2027-01-01T07:40:12+09:00",
- "items": []
+ "generated": "2027-01-02T07:40:16+09:00",
+ "items": [
+  {
+   "id": "sale:amazon-hatsuuri-2027",
+   "title": "Amazon 初売り",
+   "url": "https://sale.netaful.jp/events/amazon-hatsuuri-2027/",
+   "date": "2027-01-01",
+   "note": "1/7まで ポイントアップキャンペーン（エントリー制、合計10,000円（税込）以上で上限5,000ポイント）",
+   "brand": "Amazon",
+   "source": "sale",
+   "source_name": "セールカレンダーポチ",
+   "icon": null
+  }
+ ]
 }
